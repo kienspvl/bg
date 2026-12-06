@@ -1,0 +1,3569 @@
+<!DOCTYPE html>
+<html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chương VI: Từ – Khoa học tự nhiên 7 (Bài giảng &amp; Mô phỏng tương tác)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer="" src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {
+      delimiters: [
+        {left: '$$', right: '$$', display: true},
+        {left: '\\[', right: '\\]', display: true},
+        {left: '$', right: '$', display: false},
+        {left: '\\(', right: '\\)', display: false}
+      ],
+      throwOnError: false
+    });"></script>
+  <style>
+    :root {
+      --base-font-size: 1.125rem;
+      --bg-color: #f4f7fb;
+      --card-bg: #ffffff;
+      --surface-muted: #f8fafc;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --primary-light: #e0f2fe;
+      --accent: #0d9488;
+      --accent-light: #ccfbf1;
+      --north-red: #dc2626;
+      --south-blue: #2563eb;
+      --border-color: #cbd5e1;
+      --hairline: #e2e8f0;
+      --highlight-bg: #fef9c3;
+      --highlight-border: #eab308;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      font-size: var(--base-font-size);
+      line-height: 1.68;
+      padding-bottom: 120px;
+      transition: background-color 0.3s ease;
+    }
+
+    body.hide-captions .img-caption,
+    body.hide-captions .media-caption { display: none !important; }
+    body.is-saved-file #btn-import-modal,
+    body.is-saved-file #import-modal { display: none !important; }
+
+    .mono-num {
+      font-family: 'IBM Plex Mono', ui-monospace, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Control Bar */
+    #control-bar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--hairline);
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 1000;
+      box-shadow: 0 2px 10px rgba(15,23,42,0.05);
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    body.hud-hidden #control-bar,
+    body.hud-hidden #bottom-nav,
+    body.hud-hidden #toc-drawer {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-20px);
+    }
+    body.hud-hidden #bottom-nav { transform: translateY(20px); }
+
+    .nav-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .header-title-text {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      white-space: nowrap;
+      padding-left: 4px;
+    }
+
+    .btn {
+      background: #f1f5f9;
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+      user-select: none;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--primary-light); border-color: var(--primary); color: var(--primary-dark); }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #ffffff; }
+    .btn-primary:hover { background: var(--primary-dark); color: #ffffff; }
+    .btn-accent { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .btn-accent:hover { background: #0f766e; color: #ffffff; }
+    .btn-danger { background: #fee2e2; border-color: #fca5a5; color: #b91c1c; }
+    .btn-danger:hover { background: #fecaca; color: #991b1b; }
+    .btn-info {
+      background: var(--accent); border-color: var(--accent); color: #ffffff;
+      width: 34px; height: 34px; border-radius: 50%; padding: 0; justify-content: center; font-weight: 700;
+    }
+    .btn-info:hover { background: #0f766e; color: #ffffff; }
+
+    .speed-select {
+      background: #f1f5f9; border: 1px solid var(--border-color); color: var(--text-main);
+      padding: 5px 8px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    }
+
+    .switch-wrapper {
+      display: flex; align-items: center; gap: 6px;
+      background: #f1f5f9; padding: 4px 9px; border-radius: 20px;
+      border: 1px solid var(--border-color); font-size: 0.84rem; font-weight: 600;
+    }
+    .switch { position: relative; display: inline-block; width: 34px; height: 18px; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #cbd5e1; transition: .25s; border-radius: 20px;
+    }
+    .slider:before {
+      position: absolute; content: ""; height: 12px; width: 12px; left: 3px; bottom: 3px;
+      background-color: white; transition: .25s; border-radius: 50%;
+    }
+    input:checked + .slider { background-color: var(--accent); }
+    input:checked + .slider:before { transform: translateX(16px); }
+
+    #progress-container {
+      position: fixed; top: 0; left: 0; width: 100%; height: 4px;
+      background: transparent; z-index: 1001;
+    }
+    #progress-bar {
+      height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent));
+      width: 0%; transition: width 0.25s ease;
+    }
+
+    main {
+      max-width: 1120px;
+      margin: 76px auto 40px;
+      padding: 0 24px;
+      font-size: var(--base-font-size);
+    }
+
+    .hero-card {
+      background: linear-gradient(135deg, #0c4a6e 0%, #0369a1 55%, #0d9488 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 36px 40px;
+      margin-bottom: 32px;
+      box-shadow: 0 12px 28px rgba(3, 105, 161, 0.2);
+    }
+    .hero-card h1 {
+      font-size: 1.75em; line-height: 1.28; margin-bottom: 14px;
+      text-wrap: balance; font-weight: 800;
+    }
+    .hero-summary {
+      font-size: 0.98em; line-height: 1.7; color: #f0f9ff;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 16px 20px; border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .hero-meta-line {
+      margin-top: 14px; font-size: 0.88em; color: #bae6fd; font-weight: 500;
+    }
+
+    section.lesson-section {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 34px 38px;
+      margin-bottom: 32px;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.045);
+      border: 1px solid var(--hairline);
+    }
+
+    h2 {
+      font-size: 1.45em; color: var(--primary-dark);
+      border-bottom: 2px solid var(--primary-light);
+      padding-bottom: 10px; margin-bottom: 22px; font-weight: 800;
+    }
+    h3 {
+      font-size: 1.2em; color: var(--accent);
+      margin-top: 28px; margin-bottom: 14px; font-weight: 700;
+    }
+    h4 {
+      font-size: 1.05em; color: var(--primary-dark);
+      margin-top: 20px; margin-bottom: 10px; font-weight: 700;
+      padding-bottom: 4px; border-bottom: 1px dashed var(--border-color);
+    }
+
+    p { margin-bottom: 14px; }
+    ul, ol { margin-left: 26px; margin-bottom: 18px; }
+    li { margin-bottom: 9px; }
+
+    blockquote.callout-quote {
+      background: var(--surface-muted);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin: 18px 0;
+      color: var(--text-main);
+    }
+
+    .table-container { width: 100%; overflow-x: auto; margin: 20px 0; }
+    table {
+      width: 100%; border-collapse: collapse; background: #ffffff;
+      border-radius: 10px; overflow: hidden; border: 1px solid var(--hairline);
+      font-size: 0.95em;
+    }
+    th, td { padding: 12px 16px; border-bottom: 1px solid var(--hairline); text-align: left; }
+    th { background: var(--primary-light); color: var(--primary-dark); font-weight: 700; }
+    tr:hover { background: #f8fafc; }
+
+    /* Media Cards (GIFs & Images) */
+    .img-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin: 20px 0;
+    }
+    .img-card {
+      position: relative;
+      background: var(--surface-muted);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .img-card:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(15,23,42,0.08); }
+    .img-card img {
+      max-width: 100%; max-height: 250px; object-fit: contain;
+      border-radius: 8px; cursor: zoom-in; background: #ffffff;
+    }
+    .img-type-tag {
+      font-size: 0.75rem; font-weight: 700; color: var(--primary-dark);
+      margin-bottom: 6px; align-self: flex-start;
+    }
+    .img-caption {
+      font-size: 0.86em; color: var(--text-muted); text-align: center;
+      margin-top: 10px; line-height: 1.45;
+    }
+    .img-fallback-box {
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      gap: 8px; padding: 20px; text-align: center; background: #f0f9ff;
+      border: 1px dashed var(--primary); border-radius: 8px; width: 100%; min-height: 150px;
+    }
+    .img-fallback-box a {
+      color: var(--primary-dark); font-weight: 700; font-size: 0.85em; text-decoration: underline;
+    }
+    .delete-img-btn {
+      position: absolute; top: 8px; right: 8px;
+      background: rgba(220, 38, 38, 0.88); color: #ffffff; border: none; border-radius: 50%;
+      width: 26px; height: 26px; font-size: 13px; font-weight: 700; cursor: pointer;
+      display: none; align-items: center; justify-content: center; z-index: 10;
+    }
+    .img-card:hover .delete-img-btn { display: flex; }
+
+    /* YouTube Video Embed Cards */
+    .video-card {
+      background: var(--surface-muted);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 16px;
+      margin: 22px 0;
+    }
+    .video-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 12px;
+    }
+    .video-title {
+      font-weight: 700; font-size: 0.98em; color: var(--text-main);
+    }
+    .video-ext-link {
+      font-size: 0.82rem; font-weight: 600; color: #dc2626;
+      text-decoration: none; border: 1px solid #fecaca; background: #fef2f2;
+      padding: 4px 10px; border-radius: 8px;
+    }
+    .video-ext-link:hover { background: #fee2e2; }
+    .video-aspect {
+      position: relative; width: 100%; padding-bottom: 56.25%; height: 0;
+      overflow: hidden; border-radius: 10px; background: #0f172a;
+    }
+    .video-aspect iframe {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0;
+    }
+    .media-caption {
+      margin-top: 10px; font-size: 0.86em; color: var(--text-muted);
+    }
+
+    /* Interactive Physics Simulation Sandbox */
+    .sim-card {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin: 24px 0;
+      box-shadow: 0 6px 20px rgba(2, 132, 199, 0.06);
+    }
+    .sim-header {
+      display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+      gap: 8px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--hairline);
+    }
+    .sim-title {
+      font-size: 1.02em; font-weight: 800; color: var(--primary-dark);
+    }
+    .sim-subtitle {
+      font-size: 0.84em; color: var(--text-muted);
+    }
+    .sim-stage-wrap {
+      background: #f8fafc;
+      border: 1px solid var(--hairline);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 8px;
+    }
+    .sim-canvas {
+      width: 100%;
+      max-width: 760px;
+      height: auto;
+      display: block;
+      border-radius: 6px;
+      touch-action: none;
+      cursor: grab;
+    }
+    .sim-canvas:active { cursor: grabbing; }
+    .sim-controls {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: var(--surface-muted);
+      border: 1px solid var(--hairline);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .sim-control-row {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    }
+    .sim-label {
+      font-size: 0.88rem; font-weight: 700; color: var(--text-main); min-width: 140px;
+    }
+    .sim-range {
+      flex: 1; min-width: 150px; accent-color: var(--primary); cursor: pointer;
+    }
+    .sim-seg-group {
+      display: inline-flex; flex-wrap: wrap; gap: 4px; background: #e2e8f0;
+      padding: 3px; border-radius: 8px;
+    }
+    .sim-seg-btn {
+      background: transparent; border: none; padding: 6px 12px; border-radius: 6px;
+      font-size: 0.84rem; font-weight: 600; color: var(--text-muted); cursor: pointer;
+      font-family: inherit; transition: all 0.15s ease;
+    }
+    .sim-seg-btn.active {
+      background: #ffffff; color: var(--primary-dark); box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .sim-readout {
+      font-size: 0.9rem; color: var(--text-main); background: #ffffff;
+      border: 1px solid var(--hairline); border-radius: 8px; padding: 10px 14px;
+      line-height: 1.5;
+    }
+
+    /* Quiz Widget */
+    .quiz-item {
+      border: 1px solid var(--hairline); border-radius: 10px; padding: 14px 16px;
+      background: var(--surface-muted); margin-bottom: 12px;
+    }
+    .quiz-q { font-weight: 700; margin-bottom: 10px; font-size: 0.96em; }
+    .quiz-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+    .quiz-opt-btn {
+      text-align: left; background: #ffffff; border: 1px solid var(--border-color);
+      border-radius: 8px; padding: 9px 12px; font-size: 0.88rem; font-weight: 500;
+      cursor: pointer; font-family: inherit; transition: all 0.15s ease;
+    }
+    .quiz-opt-btn:hover { border-color: var(--primary); background: var(--primary-light); }
+    .quiz-opt-btn.correct { background: #dcfce7; border-color: #16a34a; color: #14532d; font-weight: 700; }
+    .quiz-opt-btn.wrong { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+    .quiz-feedback { margin-top: 8px; font-size: 0.86rem; color: var(--primary-dark); font-weight: 600; }
+
+    /* Step-by-Step Reveal Mechanics */
+    .reveal-item {
+      transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    body.step-mode .reveal-item.hidden-step {
+      opacity: 0; transform: translateY(16px); pointer-events: none;
+      height: 0; overflow: hidden; margin: 0 !important; padding: 0 !important; border: none !important;
+    }
+    body.step-mode .reveal-item.active-step {
+      border-radius: 10px;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.25);
+    }
+
+    /* Bottom Nav */
+    #bottom-nav {
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.9); color: var(--text-main);
+      padding: 7px 14px; border-radius: 999px; display: flex; align-items: center; gap: 10px;
+      z-index: 1000; box-shadow: 0 8px 28px rgba(15, 23, 42, 0.12);
+      backdrop-filter: blur(12px); border: 1px solid var(--border-color);
+    }
+    #bottom-nav button {
+      background: #f1f5f9; border: 1px solid var(--border-color); color: var(--text-main);
+      padding: 6px 12px; border-radius: 999px; font-size: 0.86rem; font-weight: 600; cursor: pointer;
+    }
+    #bottom-nav button:hover { background: var(--primary-light); border-color: var(--primary); color: var(--primary-dark); }
+    #step-counter { font-size: 0.86rem; font-weight: 700; min-width: 85px; text-align: center; color: var(--primary-dark); }
+
+    /* TOC Drawer */
+    #toc-drawer {
+      position: fixed; top: 58px; left: 16px; width: 330px; max-height: calc(100vh - 130px);
+      overflow-y: auto; background: var(--card-bg); border: 1px solid var(--border-color);
+      border-radius: 14px; padding: 16px; box-shadow: 0 12px 30px rgba(0,0,0,0.14);
+      z-index: 999; display: none;
+    }
+    #toc-drawer.open { display: block; }
+    #toc-drawer h4 { margin-top: 0; margin-bottom: 10px; border-bottom: 1px solid var(--hairline); padding-bottom: 6px; }
+    #toc-list { list-style: none; margin: 0; }
+    #toc-list li { margin-bottom: 4px; }
+    #toc-list a {
+      text-decoration: none; color: var(--text-main); font-size: 0.88rem; display: block;
+      padding: 6px 10px; border-radius: 6px;
+    }
+    #toc-list a:hover { background: var(--primary-light); color: var(--primary-dark); }
+
+    /* Selection Popup */
+    #selection-popup {
+      position: absolute; display: none; background: var(--card-bg); color: var(--text-main);
+      padding: 6px 10px; border-radius: 8px; z-index: 4000;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15); align-items: center; gap: 6px;
+      border: 1px solid var(--border-color); flex-wrap: wrap;
+    }
+    #selection-popup.open { display: flex; }
+    .popup-btn {
+      background: #f1f5f9; border: 1px solid var(--border-color); color: var(--text-main);
+      padding: 5px 10px; border-radius: 6px; font-size: 0.83rem; font-weight: 600; cursor: pointer;
+    }
+    .popup-btn:hover { background: var(--primary-light); border-color: var(--primary); }
+
+    /* Lightbox & Modals */
+    #lightbox {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.94);
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      z-index: 2000; padding: 24px;
+    }
+    #lightbox.open { display: flex; }
+    #lightbox img { max-width: 92vw; max-height: 82vh; object-fit: contain; border-radius: 10px; }
+    #lightbox-caption { color: #f1f5f9; margin-top: 14px; font-size: 1rem; text-align: center; max-width: 800px; }
+    #lightbox-close {
+      position: absolute; top: 20px; right: 28px; background: rgba(255,255,255,0.15);
+      color: #ffffff; border: none; font-size: 1.6rem; width: 44px; height: 44px;
+      border-radius: 50%; cursor: pointer;
+    }
+    .lightbox-nav {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      background: rgba(255,255,255,0.15); color: #ffffff; border: none;
+      font-size: 1.6rem; width: 48px; height: 48px; border-radius: 50%; cursor: pointer;
+    }
+    #lb-prev { left: 24px; }
+    #lb-next { right: 24px; }
+
+    .custom-modal {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; z-index: 3000; padding: 20px;
+    }
+    .custom-modal.open { display: flex; }
+    .modal-content {
+      background: var(--card-bg); color: var(--text-main); width: 100%; max-width: 640px;
+      border-radius: 16px; padding: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+      border: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 14px;
+      max-height: 90vh; overflow-y: auto;
+    }
+    .modal-buttons { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+    .shortcut-table { width: 100%; border-collapse: collapse; }
+    .shortcut-table th, .shortcut-table td { padding: 8px 12px; border-bottom: 1px solid var(--hairline); font-size: 0.92rem; }
+    kbd {
+      background: #e2e8f0; padding: 2px 6px; border-radius: 4px;
+      font-family: monospace; font-weight: 700; border: 1px solid #cbd5e1;
+    }
+
+    @media (max-width: 768px) {
+      section.lesson-section { padding: 20px 16px; }
+      .hero-card { padding: 24px 20px; }
+      .header-title-text { display: none; }
+      main { padding: 0 12px; }
+    }
+  </style>
+<script src="/_aistudio-iframe.js?v=659ba4cc"></script><script src="https://cdn.jsdelivr.net/npm/html2canvas-pro@2.0.4/dist/html2canvas-pro.min.js" integrity="sha384-o5pmYZiuPzDOMe4kzsNTJgIO+GR+a8k+9HFsHv+7q8aIhwuzT0fp0/T/L32ogwFE" crossorigin="anonymous"></script><style>.aistudio-hover-highlight { box-shadow: inset 0 0 0 0.5px white, inset 0 0 0 1.5px rgba(128,128,128,0.6) !important; }.aistudio-active-highlight { outline: 2px solid #87a9ff !important; outline-offset: -2px !important; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.3), inset 0 0 0 0.5px rgba(0,0,0,0.3) !important; }.aistudio-generating-blur { filter: blur(5px) grayscale(100%) brightness(28%) !important; transition: filter 0.3s ease; }#aistudio-focus-mode-tag { position: absolute; display: none; align-items: center; gap: 4px; background: #87a9ff; border-radius: 12px; z-index: 10000; padding: 8px; color: #32302c; font-family: Inter, sans-serif; font-size: 14px; font-style: normal; font-weight: 500; line-height: 21px; pointer-events: none; }#aistudio-hover-mode-tag { position: absolute; display: none; align-items: center; gap: 4px; background: rgba(128,128,128,0.6); border-radius: 12px; z-index: 10000; padding: 8px; color: white; font-family: Inter, sans-serif; font-size: 14px; font-style: normal; font-weight: 500; line-height: 21px; pointer-events: none; }.aistudio-img-icon { display: none; vertical-align: middle; pointer-events: auto; cursor: pointer; }.aistudio-img-icon.visible { display: inline-flex; }#aistudio-focus-mode-tag .aistudio-img-icon { position: relative; width: 26px; height: 26px; background: #32302c; border-radius: 6px; margin: -4px -4px -4px 0; }#aistudio-focus-mode-tag .aistudio-img-icon::before { content: ""; position: absolute; top: 4px; left: 4px; width: 18px; height: 18px; background-color: white; -webkit-mask-image: url("https://fonts.gstatic.com/s/i/short-term/release/googlesymbols/edit_fix_auto/default/24px.svg"); -webkit-mask-size: contain; -webkit-mask-repeat: no-repeat; mask-image: url("https://fonts.gstatic.com/s/i/short-term/release/googlesymbols/edit_fix_auto/default/24px.svg"); mask-size: contain; mask-repeat: no-repeat; }#aistudio-hover-mode-tag .aistudio-img-icon { position: relative; width: 18px; height: 18px; margin-left: 4px; }#aistudio-hover-mode-tag .aistudio-img-icon::before { content: ""; position: absolute; top: 0; left: 0; width: 18px; height: 18px; background-color: white; -webkit-mask-image: url("https://fonts.gstatic.com/s/i/short-term/release/googlesymbols/edit_fix_auto/default/24px.svg"); -webkit-mask-size: contain; -webkit-mask-repeat: no-repeat; mask-image: url("https://fonts.gstatic.com/s/i/short-term/release/googlesymbols/edit_fix_auto/default/24px.svg"); mask-size: contain; mask-repeat: no-repeat; }#aistudio-focus-mode-tag .aistudio-img-icon:hover, #aistudio-hover-mode-tag .aistudio-img-icon:hover { background: #424242 !important; }#aistudio-focus-mode-tag .aistudio-img-icon:active, #aistudio-hover-mode-tag .aistudio-img-icon:active { background: #393f51 !important; }</style></head>
+<body class="is-saved-file">
+
+  <div id="progress-container"><div id="progress-bar" style="width: 100%;"></div></div>
+
+  <header id="control-bar">
+    <div class="nav-group">
+      <button class="btn" id="btn-toc" title="Mục lục bài học">☰ Mục lục</button>
+      <button class="btn btn-primary" id="btn-save" title="Lưu thành 1 tệp HTML duy nhất">💾 Tải HTML duy nhất</button>
+      <button class="btn" id="btn-shortcuts-modal" title="Phím tắt (G)">⌨️ Phím tắt</button>
+      <button class="btn btn-info" id="btn-info-modal" title="Thông tin (I)">ℹ</button>
+      <span class="header-title-text">KHTN 7 · Chương VI: Từ</span>
+    </div>
+
+    <div class="nav-group">
+      <div class="switch-wrapper" title="Mở rộng toàn bộ (Expand) hoặc Trình chiếu từng bước">
+        <span>Expand</span>
+        <label class="switch">
+          <input type="checkbox" id="mode-toggle" checked="">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="switch-wrapper" title="Ẩn/Hiện chú thích ảnh &amp; video">
+        <span>Caption</span>
+        <label class="switch">
+          <input type="checkbox" id="caption-toggle" checked="">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <button class="btn" id="btn-font-dec" title="Giảm cỡ chữ (-)">A-</button>
+      <span id="font-size-label" class="mono-num" style="font-size: 0.82rem; font-weight: 700; min-width: 48px; text-align: center;">1.13rem</span>
+      <button class="btn" id="btn-font-inc" title="Tăng cỡ chữ (+)">A+</button>
+
+      <select id="speech-speed" class="speed-select" title="Tốc độ đọc">
+        <option value="1">1x</option>
+        <option value="1.25">1.25x</option>
+        <option value="1.5">1.5x</option>
+        <option value="2" selected="">2x</option>
+        <option value="2.5">2.5x</option>
+      </select>
+
+      <div class="switch-wrapper" title="Bật/Tắt đọc văn bản (M)">
+        <span>🔊</span>
+        <label class="switch">
+          <input type="checkbox" id="mute-toggle">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <button class="btn" id="btn-hud" title="Ẩn/Hiện thanh điều khiển (H)">👁️</button>
+    </div>
+  </header>
+
+  <nav id="toc-drawer">
+    <h4>Mục lục bài học</h4>
+    <ul id="toc-list"><li><a href="#heading-0">1. Bài 18: Nam châm</a></li><li><a href="#heading-1" style="padding-left: 20px; font-size: 0.86rem;">Thí nghiệm tìm hiểu tính chất từ của nam châm</a></li><li><a href="#heading-2" style="padding-left: 20px; font-size: 0.86rem;">Ứng dụng thực tế và tổng kết Bài 18</a></li><li><a href="#heading-3">2. Bài 19: Từ trường</a></li><li><a href="#heading-4" style="padding-left: 20px; font-size: 0.86rem;">Mục tiêu và câu hỏi khởi động</a></li><li><a href="#heading-5" style="padding-left: 20px; font-size: 0.86rem;">I. Từ trường</a></li><li><a href="#heading-6" style="padding-left: 20px; font-size: 0.86rem;">II. Từ phổ</a></li><li><a href="#heading-7" style="padding-left: 20px; font-size: 0.86rem;">III. Đường sức từ</a></li><li><a href="#heading-8" style="padding-left: 20px; font-size: 0.86rem;">IV. Từ trường Trái Đất</a></li><li><a href="#heading-9" style="padding-left: 20px; font-size: 0.86rem;">V. La bàn</a></li><li><a href="#heading-10" style="padding-left: 34px; font-size: 0.82rem; color: var(--text-muted);">1. Cấu tạo la bàn</a></li><li><a href="#heading-11" style="padding-left: 34px; font-size: 0.82rem; color: var(--text-muted);">2. Cách sử dụng la bàn và hoạt động chế tạo la bàn đơn giản</a></li><li><a href="#heading-12" style="padding-left: 20px; font-size: 0.86rem;">Mở rộng và tổng kết Bài 19</a></li><li><a href="#heading-13">3. Bài 20: Chế tạo nam châm điện đơn giản</a></li><li><a href="#heading-14" style="padding-left: 20px; font-size: 0.86rem;">Mục tiêu và câu hỏi khởi động</a></li><li><a href="#heading-15" style="padding-left: 20px; font-size: 0.86rem;">I. Nam châm điện</a></li><li><a href="#heading-16" style="padding-left: 20px; font-size: 0.86rem;">II. Ứng dụng chuông điện và tổng kết Bài 20</a></li><li><a href="#heading-17">4. Tổng hợp kiến thức và thuật ngữ trọng tâm Chương VI</a></li></ul>
+  </nav>
+
+  <div id="selection-popup">
+    <button class="popup-btn" id="popup-google-img">🖼️ Google Img</button>
+    <button class="popup-btn" id="popup-gif">🎬 GIF</button>
+    <button class="popup-btn" id="popup-google-search">🔍 Tìm kiếm</button>
+    <button class="popup-btn" id="popup-youtube">▶️ YouTube</button>
+    <input type="text" id="popup-url-input" placeholder="Dán URL ảnh/GIF..." style="padding: 4px 8px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 0.83rem; width: 165px;">
+  </div>
+
+  <main id="lesson-content"></main>
+
+  <div id="save-modal" class="custom-modal">
+    <div class="modal-content" style="max-width: 460px;">
+      <h3>Lưu tệp bài giảng HTML duy nhất</h3>
+      <p style="font-size: 0.92rem; color: var(--text-muted);">Toàn bộ nội dung, ảnh GIF, video YouTube và 12 mô phỏng tương tác sẽ được đóng gói trong 1 file HTML duy nhất:</p>
+      <input type="text" id="filename-input" value="Chuong_VI_Tu_KHTN_7_Day_Du.html" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 8px;">
+      <div class="modal-buttons">
+        <button class="btn" id="btn-close-save">Hủy</button>
+        <button class="btn btn-primary" id="btn-confirm-save">Tải xuống (.html)</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="info-modal" class="custom-modal">
+    <div class="modal-content">
+      <h3>Thông tin bài giảng tương tác</h3>
+      <div style="background: var(--surface-muted); padding: 16px; border-radius: 10px; border: 1px solid var(--hairline);">
+        <p><strong>Chủ đề:</strong> Chương VI: Từ – Khoa học tự nhiên 7 (Kết nối tri thức với cuộc sống, trang 86–98 &amp; 177).</p>
+        <p><strong>Tích hợp:</strong> Ảnh GIF thí nghiệm từ Wikimedia Commons, video bài giảng &amp; hoạt ảnh 3D YouTube, cùng 12 mô phỏng vật lí tương tác trực tiếp trong một tệp HTML duy nhất.</p>
+      </div>
+      <div class="modal-buttons">
+        <button class="btn btn-primary" id="btn-close-info">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="shortcuts-modal" class="custom-modal">
+    <div class="modal-content">
+      <h3>⌨️ Hướng dẫn phím tắt</h3>
+      <table class="shortcut-table">
+        <thead><tr><th>Phím tắt</th><th>Chức năng</th></tr></thead>
+        <tbody>
+          <tr><td><kbd>→</kbd> / <kbd>↓</kbd></td><td>Chuyển bước tiếp theo (chế độ Từng bước)</td></tr>
+          <tr><td><kbd>←</kbd> / <kbd>↑</kbd></td><td>Quay lại bước trước</td></tr>
+          <tr><td><kbd>Ctrl</kbd> + <kbd>V</kbd></td><td>Dán &amp; chèn ngay URL ảnh/GIF khi bôi đen đoạn văn bản</td></tr>
+          <tr><td><kbd>Space</kbd></td><td>Phóng to ảnh ở mục hiện tại</td></tr>
+          <tr><td><kbd>P</kbd></td><td>Đọc lại đoạn hiện tại</td></tr>
+          <tr><td><kbd>M</kbd></td><td>Bật/Tắt đọc văn bản</td></tr>
+          <tr><td><kbd>+</kbd> / <kbd>-</kbd></td><td>Tăng / Giảm cỡ chữ</td></tr>
+          <tr><td><kbd>H</kbd></td><td>Ẩn/Hiện thanh điều khiển</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>Đóng bảng / phóng to ảnh</td></tr>
+        </tbody>
+      </table>
+      <div class="modal-buttons">
+        <button class="btn btn-primary" id="btn-close-shortcuts">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="bottom-nav">
+    <button id="btn-prev" title="Bước trước (←)">◀ Trước</button>
+    <span id="step-counter" class="mono-num">Tất cả (130)</span>
+    <button id="btn-next" title="Bước tiếp theo (→)">Tiếp ▶</button>
+    <button id="btn-reset" title="Về đầu bài">↺ Đầu</button>
+  </div>
+
+  <div id="lightbox">
+    <button id="lightbox-close" title="Đóng (Esc)">✕</button>
+    <button class="lightbox-nav" id="lb-prev" title="Ảnh trước">❮</button>
+    <img id="lightbox-img" src="" alt="" referrerpolicy="no-referrer">
+    <div id="lightbox-caption"></div>
+    <button class="lightbox-nav" id="lb-next" title="Ảnh sau">❯</button>
+  </div>
+
+  <script>
+    window.handleMediaError = function(imgEl, url, alt) {
+      if (!imgEl.dataset.retried) {
+        imgEl.dataset.retried = '1';
+        setTimeout(() => {
+          imgEl.src = url + (url.includes('?') ? '&' : '?') + 'r=' + Date.now();
+        }, 1200 + Math.floor(Math.random() * 1500));
+        return;
+      }
+      imgEl.style.display = 'none';
+      const fb = imgEl.nextElementSibling;
+      if (fb && fb.classList.contains('img-fallback-box')) {
+        fb.style.display = 'flex';
+      }
+    };
+  </script>
+  <script>
+    window.LESSON_SIMS = window.LESSON_SIMS || {};
+
+    function drawMagnetBar(ctx, x, y, w, h, flipped = false, hideLabels = false) {
+      const leftColor = flipped ? '#2563eb' : '#dc2626';
+      const rightColor = flipped ? '#dc2626' : '#2563eb';
+      const leftText = hideLabels ? '?' : (flipped ? 'S' : 'N');
+      const rightText = hideLabels ? '?' : (flipped ? 'N' : 'S');
+      ctx.save();
+      ctx.shadowColor = 'rgba(15,23,42,0.18)';
+      ctx.shadowBlur = 8;
+      ctx.shadowOffsetY = 3;
+      ctx.fillStyle = leftColor;
+      ctx.fillRect(x, y, w / 2, h);
+      ctx.fillStyle = rightColor;
+      ctx.fillRect(x + w / 2, y, w / 2, h);
+      ctx.restore();
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(x, y, w, h);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 18px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(leftText, x + w * 0.22, y + h / 2);
+      ctx.fillText(rightText, x + w * 0.78, y + h / 2);
+    }
+
+    function drawCompassNeedle(ctx, cx, cy, angleRad, len = 46, label = true) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(angleRad);
+      // North (Red) points +X when angle = 0
+      ctx.beginPath();
+      ctx.moveTo(len, 0);
+      ctx.lineTo(0, -7);
+      ctx.lineTo(0, 7);
+      ctx.closePath();
+      ctx.fillStyle = '#dc2626';
+      ctx.fill();
+      ctx.strokeStyle = '#7f1d1d';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // South (Blue) points -X
+      ctx.beginPath();
+      ctx.moveTo(-len, 0);
+      ctx.lineTo(0, -7);
+      ctx.lineTo(0, 7);
+      ctx.closePath();
+      ctx.fillStyle = '#2563eb';
+      ctx.fill();
+      ctx.strokeStyle = '#1e3a8a';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // Pivot
+      ctx.beginPath();
+      ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#f8fafc';
+      ctx.fill();
+      ctx.strokeStyle = '#0f172a';
+      ctx.stroke();
+
+      if (label) {
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 10px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('N', len * 0.45, 0);
+        ctx.fillText('S', -len * 0.45, 0);
+      }
+      ctx.restore();
+    }
+
+    // SIM 18.1: Experiment 1 (Material test & pole force distribution)
+    window.LESSON_SIMS['sim_18_1'] = function(container) {
+      container.innerHTML = `
+        <div class="sim-header">
+          <span class="sim-title">Mô phỏng Thí nghiệm 1 (Hình 18.2): Tính chất hút vật liệu &amp; Hai cực nam châm</span>
+          <span class="sim-subtitle">Kéo mẫu vật dọc theo thanh nam châm hoặc đổi vật liệu</span>
+        </div>
+        <div class="sim-stage-wrap"><canvas class="sim-canvas" width="760" height="330"></canvas></div>
+        <div class="sim-controls">
+          <div class="sim-control-row">
+            <span class="sim-label">Dạng nam châm:</span>
+            <div class="sim-seg-group" data-group="shape">
+              <button class="sim-seg-btn active" data-val="bar">Nam châm thẳng</button>
+              <button class="sim-seg-btn" data-val="u">Nam châm chữ U</button>
+            </div>
+          </div>
+          <div class="sim-control-row">
+            <span class="sim-label">Vật liệu thử:</span>
+            <div class="sim-seg-group" data-group="mat">
+              <button class="sim-seg-btn active" data-val="iron">Đinh sắt</button>
+              <button class="sim-seg-btn" data-val="steel">Kẹp giấy thép</button>
+              <button class="sim-seg-btn" data-val="copper">Dây đồng</button>
+              <button class="sim-seg-btn" data-val="alu">Thìa nhôm</button>
+              <button class="sim-seg-btn" data-val="wood">Khúc gỗ</button>
+            </div>
+          </div>
+          <div class="sim-control-row">
+            <span class="sim-label">Vị trí ngang (X):</span>
+            <input type="range" class="sim-range" data-role="posX" min="140" max="620" value="220">
+            <span class="sim-label" style="min-width:110px;">Khoảng cách:</span>
+            <input type="range" class="sim-range" data-role="distY" min="15" max="115" value="48">
+          </div>
+          <div class="sim-readout" data-role="readout"></div>
+        </div>
+      `;
+      const canvas = container.querySelector('canvas');
+      const ctx = canvas.getContext('2d');
+      const posSlider = container.querySelector('[data-role="posX"]');
+      const distSlider = container.querySelector('[data-role="distY"]');
+      const readout = container.querySelector('[data-role="readout"]');
+      let shape = 'bar', mat = 'iron', dragging = false;
+
+      const materials = {
+        iron: { name: 'Đinh sắt', magnetic: true, color: '#64748b' },
+        steel: { name: 'Kẹp giấy thép', magnetic: true, color: '#94a3b8' },
+        copper: { name: 'Dây đồng', magnetic: false, color: '#d97706' },
+        alu: { name: 'Thìa nhôm', magnetic: false, color: '#cbd5e1' },
+        wood: { name: 'Khúc gỗ', magnetic: false, color: '#92400e' }
+      };
+
+      function getForce(x, dist) {
+        const m = materials[mat];
+        if (!m.magnetic) return 0;
+        let poleStrength = 0;
+        if (shape === 'bar') {
+          const dN = Math.abs(x - 235);
+          const dS = Math.abs(x - 525);
+          const nearPole = Math.min(dN, dS);
+          const midPenalty = Math.exp(-Math.pow((x - 380) / 85, 2));
+          poleStrength = Math.max(0.05, Math.exp(-nearPole / 75) * (1 - 0.88 * midPenalty));
+        } else {
+          const dLeft = Math.abs(x - 315);
+          const dRight = Math.abs(x - 445);
+          const nearPole = Math.min(dLeft, dRight);
+          poleStrength = Math.max(0.08, Math.exp(-nearPole / 60));
+        }
+        const distFactor = Math.exp(-Math.max(0, dist - 16) / 42);
+        return Math.min(1, poleStrength * distFactor);
+      }
+
+      function draw() {
+        const x = Number(posSlider.value);
+        const dist = Number(distSlider.value);
+        const force = getForce(x, dist);
+        const attracted = materials[mat].magnetic && force > 0.42;
+        const objY = attracted ? (shape === 'bar' ? 148 : 206) : (shape === 'bar' ? 148 + dist : 206 + dist * 0.85);
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Grid hint
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1;
+        for (let gx = 40; gx < 760; gx += 40) {
+          ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, 330); ctx.stroke();
+        }
+
+        if (shape === 'bar') {
+          drawMagnetBar(ctx, 210, 82, 340, 56, false, false);
+          ctx.fillStyle = '#475569';
+          ctx.font = '12px "Plus Jakarta Sans", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Đầu cực Bắc (N) — Hút mạnh', 240, 68);
+          ctx.fillText('Phần giữa — Hút rất yếu', 380, 68);
+          ctx.fillText('Đầu cực Nam (S) — Hút mạnh', 520, 68);
+        } else {
+          // Horseshoe U-magnet (poles pointing down)
+          ctx.save();
+          ctx.lineWidth = 44;
+          ctx.lineCap = 'butt';
+          ctx.strokeStyle = '#475569';
+          ctx.beginPath();
+          ctx.arc(380, 115, 68, Math.PI, 0, false);
+          ctx.stroke();
+          ctx.fillStyle = '#dc2626';
+          ctx.fillRect(290, 115, 44, 78);
+          ctx.fillStyle = '#2563eb';
+          ctx.fillRect(426, 115, 44, 78);
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 18px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('N', 312, 165);
+          ctx.fillText('S', 448, 165);
+          ctx.restore();
+        }
+
+        // Force field pull indicator
+        if (materials[mat].magnetic && force > 0.15) {
+          ctx.save();
+          ctx.strokeStyle = `rgba(2, 132, 199, ${Math.min(0.85, force)})`;
+          ctx.setLineDash([5, 4]);
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(x, objY - 10);
+          ctx.lineTo(x, shape === 'bar' ? 140 : 196);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Draw test object
+        ctx.save();
+        ctx.translate(x, objY);
+        ctx.fillStyle = materials[mat].color;
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 1.5;
+        if (mat === 'iron') {
+          ctx.fillRect(-30, -5, 60, 10);
+          ctx.strokeRect(-30, -5, 60, 10);
+          ctx.fillRect(-35, -10, 8, 20);
+          ctx.strokeRect(-35, -10, 8, 20);
+        } else if (mat === 'steel') {
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = '#475569';
+          ctx.beginPath();
+          ctx.roundRect(-24, -10, 48, 20, 10);
+          ctx.stroke();
+        } else if (mat === 'copper') {
+          ctx.fillRect(-32, -5, 64, 10);
+          ctx.strokeRect(-32, -5, 64, 10);
+        } else if (mat === 'alu') {
+          ctx.beginPath();
+          ctx.ellipse(-18, 0, 16, 9, 0, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+          ctx.fillRect(-2, -3, 34, 6);
+          ctx.strokeRect(-2, -3, 34, 6);
+        } else {
+          ctx.fillRect(-30, -11, 60, 22);
+          ctx.strokeRect(-30, -11, 60, 22);
+        }
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 12px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(materials[mat].name, 0, 26);
+        ctx.restore();
+
+        // Force meter bar
+        const pct = Math.round(force * 100);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(24, 290, 240, 16);
+        ctx.fillStyle = pct > 40 ? '#059669' : (pct > 10 ? '#d97706' : '#94a3b8');
+        ctx.fillRect(24, 290, 2.4 * pct, 16);
+        ctx.strokeStyle = '#94a3b8';
+        ctx.strokeRect(24, 290, 240, 16);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 12px "IBM Plex Mono", monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(`Lực hút từ: ${pct}%`, 276, 302);
+
+        const mInfo = materials[mat];
+        if (!mInfo.magnetic) {
+          readout.innerHTML = `<strong>Kết quả:</strong> <span style="color:#b45309;">${mInfo.name} KHÔNG có tính chất từ</span> nên không bị nam châm hút dù đặt sát hai đầu cực.`;
+        } else if (attracted) {
+          readout.innerHTML = `<strong>Kết quả:</strong> <span style="color:#059669;">${mInfo.name} bị hút dính chặt!</span> Lực hút mạnh nhất tại hai đầu cực của nam châm.`;
+        } else if (shape === 'bar' && Math.abs(x - 380) < 65) {
+          readout.innerHTML = `<strong>Kết quả:</strong> Ở <strong>phần giữa thanh nam châm</strong>, lực hút rất yếu nên ${mInfo.name.toLowerCase()} không bị hút mạnh như ở hai đầu.`;
+        } else {
+          readout.innerHTML = `<strong>Kết quả:</strong> Đưa ${mInfo.name.toLowerCase()} lại gần hai đầu cực hơn (giảm khoảng cách) để quan sát lực hút tăng mạnh.`;
+        }
+      }
+
+      container.querySelectorAll('.sim-seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const grp = btn.parentElement;
+          grp.querySelectorAll('.sim-seg-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          if (grp.dataset.group === 'shape') shape = btn.dataset.val;
+          else mat = btn.dataset.val;
+          draw();
+        });
+      });
+
+      [posSlider, distSlider].forEach(s => s.addEventListener('input', draw));
+      canvas.addEventListener('pointerdown', (e) => { dragging = true; canvas.setPointerCapture(e.pointerId); });
+      canvas.addEventListener('pointerup', () => { dragging = false; });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const rect = canvas.getBoundingClientRect();
+        const cx = ((e.clientX - rect.left) / rect.width) * canvas.width;
+        const cy = ((e.clientY - rect.top) / rect.height) * canvas.height;
+        posSlider.value = Math.max(140, Math.min(620, Math.round(cx)));
+        distSlider.value = Math.max(15, Math.min(115, Math.round(cy - 148)));
+        draw();
+      });
+      draw();
+    };
+
+    // SIM 18.2: Experiment 2 (Free compass needle & two magnets attraction/repulsion)
+    window.LESSON_SIMS['sim_18_2'] = function(container) {
+      container.innerHTML = `
+        <div class="sim-header">
+          <span class="sim-title">Mô phỏng Thí nghiệm 2 (Hình 18.3): Kim nam châm tự do &amp; Tương tác hai từ cực</span>
+          <span class="sim-subtitle">Quan sát sự định hướng Bắc – Nam và quy tắc hút/đẩy giữa hai nam châm</span>
+        </div>
+        <div class="sim-stage-wrap"><canvas class="sim-canvas" width="760" height="320"></canvas></div>
+        <div class="sim-controls">
+          <div class="sim-control-row">
+            <span class="sim-label">Chế độ thí nghiệm:</span>
+            <div class="sim-seg-group" data-group="mode">
+              <button class="sim-seg-btn active" data-val="needle">1. Kim nam châm trên mũi nhọn</button>
+              <button class="sim-seg-btn" data-val="two">2. Hai nam châm gần nhau / Tìm cực</button>
+            </div>
+          </div>
+          <div class="sim-control-row" data-panel="needle">
+            <button class="btn btn-primary" data-action="push">👉 Đẩy nhẹ kim quay</button>
+            <span class="sim-label" style="min-width:130px;">Hướng phòng học:</span>
+            <input type="range" class="sim-range" data-role="roomRot" min="-180" max="180" value="0">
+          </div>
+          <div class="sim-control-row" data-panel="two" style="display:none;">
+            <button class="btn btn-primary" data-action="flip">🔄 Đảo cực nam châm phải</button>
+            <button class="btn" data-action="hide">❓ Che nhãn cực (Thử thách Tr.87)</button>
+            <span class="sim-label" style="min-width:110px;">Khoảng cách:</span>
+            <input type="range" class="sim-range" data-role="gap" min="15" max="180" value="75">
+          </div>
+          <div class="sim-readout" data-role="readout"></div>
+        </div>
+      `;
+      const canvas = container.querySelector('canvas');
+      const ctx = canvas.getContext('2d');
+      const readout = container.querySelector('[data-role="readout"]');
+      const roomSlider = container.querySelector('[data-role="roomRot"]');
+      const gapSlider = container.querySelector('[data-role="gap"]');
+      const panelNeedle = container.querySelector('[data-panel="needle"]');
+      const panelTwo = container.querySelector('[data-panel="two"]');
+
+      let mode = 'needle';
+      let angle = -Math.PI / 2; // North points Up (-90 deg)
+      let angVel = 0;
+      let flippedRight = false;
+      let hideRightLabels = false;
+      let animId = null;
+
+      function stepPhysics() {
+        if (mode === 'needle') {
+          const target = -Math.PI / 2;
+          const diff = Math.atan2(Math.sin(target - angle), Math.cos(target - angle));
+          angVel += diff * 0.045;
+          angVel *= 0.94;
+          angle += angVel;
+          draw();
+          if (Math.abs(angVel) > 0.001 || Math.abs(diff) > 0.002) {
+            animId = requestAnimationFrame(stepPhysics);
+          } else {
+            angle = target;
+            angVel = 0;
+            animId = null;
+            draw();
+          }
+        }
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        if (mode === 'needle') {
+          const rot = Number(roomSlider.value) * Math.PI / 180;
+          // Draw room reference frame rotated
+          ctx.save();
+          ctx.translate(380, 160);
+          ctx.rotate(rot);
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(-145, -110, 290, 220);
+          ctx.fillStyle = '#64748b';
+          ctx.font = 'bold 12px "Plus Jakarta Sans", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Bảng lớp học', 0, -92);
+          ctx.restore();
+
+          // Geographic directions fixed to Earth
+          ctx.fillStyle = '#dc2626';
+          ctx.font = 'bold 13px "Plus Jakarta Sans", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Bắc địa lí (N)', 380, 24);
+          ctx.fillStyle = '#2563eb';
+          ctx.fillText('Nam địa lí (S)', 380, 302);
+          ctx.fillStyle = '#475569';
+          ctx.fillText('Tây (W)', 80, 164);
+          ctx.fillText('Đông (E)', 680, 164);
+
+          // Pivot stand
+          ctx.beginPath();
+          ctx.arc(380, 160, 74, 0, Math.PI * 2);
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.setLineDash([4, 4]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          drawCompassNeedle(ctx, 380, 160, angle, 64, true);
+
+          const isSettled = Math.abs(angVel) < 0.005;
+          readout.innerHTML = isSettled
+            ? `<strong>Quan sát:</strong> Kim nam châm nằm cân bằng luôn chỉ hướng <strong>Bắc – Nam</strong> (đầu đỏ <strong>N</strong> hướng Bắc, đầu xanh <strong>S</strong> hướng Nam), dù ta xoay hướng phòng học hay đẩy nhẹ kim.`
+            : `<strong>Đang dao động...</strong> Kim nam châm tự do đang quay và sẽ sớm ổn định trở lại đúng hướng <strong>Bắc – Nam</strong>.`;
+        } else {
+          const gap = Number(gapSlider.value);
+          // Left magnet: N (left), S (right)
+          const leftX = 380 - gap / 2 - 170;
+          drawMagnetBar(ctx, leftX, 130, 170, 54, false, false);
+
+          // Right magnet: if flippedRight=false -> N on left (faces S of left magnet -> ATTRACT!), if flippedRight=true -> S on left (faces S -> REPEL!)
+          const rightX = 380 + gap / 2;
+          drawMagnetBar(ctx, rightX, 130, 170, 54, flippedRight, hideRightLabels);
+
+          const facingSame = flippedRight; // left right-side is S; right left-side is S when flippedRight=true
+          ctx.save();
+          ctx.font = 'bold 15px "Plus Jakarta Sans", sans-serif';
+          ctx.textAlign = 'center';
+          if (facingSame) {
+            ctx.fillStyle = '#dc2626';
+            ctx.fillText('⬅ Đẩy nhau (Hai cực cùng tên S – S) ➡', 380, 88);
+            // Repel arrows
+            ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(leftX + 85, 215); ctx.lineTo(leftX + 20, 215); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(rightX + 85, 215); ctx.lineTo(rightX + 150, 215); ctx.stroke();
+          } else {
+            ctx.fillStyle = '#059669';
+            ctx.fillText('➡ Hút nhau (Hai cực khác tên S – N) ⬅', 380, 88);
+            ctx.strokeStyle = '#059669'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(leftX + 120, 215); ctx.lineTo(leftX + 165, 215); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(rightX + 50, 215); ctx.lineTo(rightX + 5, 215); ctx.stroke();
+          }
+          ctx.restore();
+
+          readout.innerHTML = hideRightLabels
+            ? `<strong>Thử thách xác định cực (Trang 87):</strong> Đầu bên phải của nam châm mẫu là cực <strong>S</strong>. Vì hai nam châm đang <strong>${facingSame ? 'đẩy nhau' : 'hút nhau'}</strong> nên đầu đối diện của nam châm bị che phải là cực <strong>${facingSame ? 'Nam (S)' : 'Bắc (N)'}</strong>!`
+            : `<strong>Quy tắc tương tác:</strong> Hai từ cực <strong>khác tên hút nhau</strong> (N–S), hai từ cực <strong>cùng tên đẩy nhau</strong> (S–S hoặc N–N).`;
+        }
+      }
+
+      container.querySelectorAll('.sim-seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          btn.parentElement.querySelectorAll('.sim-seg-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          mode = btn.dataset.val;
+          panelNeedle.style.display = mode === 'needle' ? 'flex' : 'none';
+          panelTwo.style.display = mode === 'two' ? 'flex' : 'none';
+          draw();
+        });
+      });
+
+      container.querySelector('[data-action="push"]').addEventListener('click', () => {
+        angVel = (Math.random() > 0.5 ? 1 : -1) * (0.28 + Math.random() * 0.15);
+        if (!animId) animId = requestAnimationFrame(stepPhysics);
+      });
+      container.querySelector('[data-action="flip"]').addEventListener('click', () => {
+        flippedRight = !flippedRight;
+        draw();
+      });
+      const hideBtn = container.querySelector('[data-action="hide"]');
+      hideBtn.addEventListener('click', () => {
+        hideRightLabels = !hideRightLabels;
+        hideBtn.textContent = hideRightLabels ? '👁️ Hiện lại nhãn cực' : '❓ Che nhãn cực (Thử thách Tr.87)';
+        draw();
+      });
+      roomSlider.addEventListener('input', draw);
+      gapSlider.addEventListener('input', draw);
+      draw();
+    };
+
+    // SIM 18.3: Real-world application (Magnetic Filter Grid in food processing - Trang 89)
+    window.LESSON_SIMS['sim_18_3'] = function(container) {
+      container.innerHTML = `
+        <div class="sim-header">
+          <span class="sim-title">Mô phỏng Thực tế (Trang 89): Lưới nam châm lọc sắt trong ngũ cốc</span>
+          <span class="sim-subtitle">Bật/tắt lưới nam châm để lọc mạt sắt lẫn trong dòng nguyên liệu</span>
+        </div>
+        <div class="sim-stage-wrap"><canvas class="sim-canvas" width="760" height="310"></canvas></div>
+        <div class="sim-controls">
+          <div class="sim-control-row">
+            <button class="btn btn-primary" data-action="toggle-mag">🧲 Lưới nam châm: ĐANG BẬT</button>
+            <button class="btn" data-action="clean">🧹 Gỡ mạt sắt bám trên lưới</button>
+            <button class="btn" data-action="burst">🌾 Thả thêm nguyên liệu</button>
+          </div>
+          <div class="sim-readout" data-role="readout"></div>
+        </div>
+      `;
+      const canvas = container.querySelector('canvas');
+      const ctx = canvas.getContext('2d');
+      const readout = container.querySelector('[data-role="readout"]');
+      const toggleBtn = container.querySelector('[data-action="toggle-mag"]');
+      let magnetOn = true;
+      let caughtCount = 0;
+      let cleanFoodCount = 0;
+      let ironInTrayCount = 0;
+
+      const rods = [280, 380, 480];
+      let particles = [];
+
+      function spawnBatch(n = 18) {
+        for (let i = 0; i < n; i++) {
+          const isIron = Math.random() < 0.32;
+          particles.push({
+            x: 245 + Math.random() * 270,
+            y: -Math.random() * 80,
+            vx: (Math.random() - 0.5) * 0.4,
+            vy: 1.8 + Math.random() * 1.1,
+            isIron,
+            stuck: false
+          });
+        }
+      }
+      spawnBatch(24);
+
+      function tick() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Chute walls
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(210, 0, 14, 240);
+        ctx.fillRect(536, 0, 14, 240);
+
+        // Clean tray at bottom
+        ctx.fillStyle = '#fef3c7';
+        ctx.fillRect(220, 255, 320, 45);
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(220, 255, 320, 45);
+        ctx.fillStyle = '#92400e';
+        ctx.font = 'bold 13px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Khay chứa bột / ngũ cốc thành phẩm', 380, 282);
+
+        // Magnetic rods
+        rods.forEach(rx => {
+          ctx.beginPath();
+          ctx.arc(rx, 145, 16, 0, Math.PI * 2);
+          ctx.fillStyle = magnetOn ? '#dc2626' : '#94a3b8';
+          ctx.fill();
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 11px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(magnetOn ? 'N/S' : 'OFF', rx, 145);
+        });
+
+        // Update particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          if (!p.stuck) {
+            if (p.isIron && magnetOn) {
+              // Attract to nearest rod
+              let nearest = rods[0], minDist = 999;
+              rods.forEach(rx => {
+                const d = Math.hypot(p.x - rx, p.y - 145);
+                if (d < minDist) { minDist = d; nearest = rx; }
+              });
+              if (minDist < 72) {
+                p.vx += (nearest - p.x) * 0.035;
+                p.vy += (145 - p.y) * 0.035;
+              }
+              if (minDist < 20) {
+                p.stuck = true;
+                caughtCount++;
+              }
+            }
+            p.x += p.vx;
+            p.y += p.vy;
+            if (p.y >= 252) {
+              if (p.isIron) ironInTrayCount++;
+              else cleanFoodCount++;
+              particles.splice(i, 1);
+              continue;
+            }
+          } else if (!magnetOn) {
+            p.stuck = false;
+            p.vy = 2.2;
+          }
+
+          ctx.beginPath();
+          if (p.isIron) {
+            ctx.rect(p.x - 4, p.y - 4, 8, 8);
+            ctx.fillStyle = '#334155';
+          } else {
+            ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
+            ctx.fillStyle = '#eab308';
+          }
+          ctx.fill();
+        }
+
+        if (particles.filter(p => !p.stuck).length < 10) {
+          spawnBatch(8);
+        }
+
+        readout.innerHTML = `<strong>Thống kê lọc sắt:</strong> Mạt sắt giữ lại trên lưới: <span class="mono-num" style="color:#059669;font-weight:700;">${caughtCount}</span> · Ngũ cốc sạch: <span class="mono-num">${cleanFoodCount}</span> · Tạp chất sắt lọt xuống khay: <span class="mono-num" style="color:${ironInTrayCount > 0 ? '#dc2626' : '#059669'};font-weight:700;">${ironInTrayCount}</span>`;
+        requestAnimationFrame(tick);
+      }
+
+      toggleBtn.addEventListener('click', () => {
+        magnetOn = !magnetOn;
+        toggleBtn.textContent = magnetOn ? '🧲 Lưới nam châm: ĐANG BẬT' : '⚪ Lưới nam châm: ĐÃ TẮT';
+        toggleBtn.className = magnetOn ? 'btn btn-primary' : 'btn btn-danger';
+      });
+      container.querySelector('[data-action="clean"]').addEventListener('click', () => {
+        particles = particles.filter(p => !p.stuck);
+        caughtCount = 0;
+        ironInTrayCount = 0;
+      });
+      container.querySelector('[data-action="burst"]').addEventListener('click', () => spawnBatch(20));
+      requestAnimationFrame(tick);
+    };
+
+    // SIM 19.1: Startup question (Trang 90) & Oersted Experiment (1820 - Hình 19.1)
+    window.LESSON_SIMS['sim_19_1'] = function(container) {
+      container.innerHTML = `
+        <div class="sim-header">
+          <span class="sim-title">Mô phỏng Khởi động (Tr.90) &amp; Thí nghiệm Ơ-xtet (Oersted 1820 – Hình 19.1)</span>
+          <span class="sim-subtitle">Chứng minh từ trường quanh nam châm và quanh dây dẫn mang dòng điện</span>
+        </div>
+        <div class="sim-stage-wrap"><canvas class="sim-canvas" width="760" height="330"></canvas></div>
+        <div class="sim-controls">
+          <div class="sim-control-row">
+            <span class="sim-label">Thí nghiệm:</span>
+            <div class="sim-seg-group" data-group="tab">
+              <button class="sim-seg-btn active" data-val="oersted">Thí nghiệm Ơ-xtet (Dòng điện AB)</button>
+              <button class="sim-seg-btn" data-val="probe">Khởi động: Di chuyển kim nam châm quanh thanh nam châm</button>
+            </div>
+          </div>
+          <div class="sim-control-row" data-panel="oersted">
+            <button class="btn btn-primary" data-action="switch">⚡ Công tắc K: ĐANG MỞ</button>
+            <button class="btn" data-action="reverse">🔁 Đảo chiều dòng điện</button>
+            <span class="sim-label" style="min-width:120px;">Cường độ I:</span>
+            <input type="range" class="sim-range" data-role="current" min="1" max="5" step="0.5" value="3">
+          </div>
+          <div class="sim-control-row" data-panel="probe" style="display:none;">
+            <button class="btn btn-primary" data-action="toggle-bar">🧲 Bỏ / Đặt thanh nam châm</button>
+            <span style="font-size:0.86rem;color:var(--text-muted);">Kéo con trỏ trên khung hình để di chuyển kim nam châm thử!</span>
+          </div>
+          <div class="sim-readout" data-role="readout"></div>
+        </div>
+      `;
+      const canvas = container.querySelector('canvas');
+      const ctx = canvas.getContext('2d');
+      const readout = container.querySelector('[data-role="readout"]');
+      const switchBtn = container.querySelector('[data-action="switch"]');
+      const currSlider = container.querySelector('[data-role="current"]');
+      const panelOersted = container.querySelector('[data-panel="oersted"]');
+      const panelProbe = container.querySelector('[data-panel="probe"]');
+      const toggleBarBtn = container.querySelector('[data-action="toggle-bar"]');
+
+      let tab = 'oersted';
+      let kClosed = false;
+      let revDir = false;
+      let wirePhase = 0;
+      let needleAngle = 0; // 0 = horizontal along wire AB
+      let barPresent = true;
+      let probePos = { x: 260, y: 95 };
+      let dragging = false;
+
+      function computeFieldAngleAt(px, py) {
+        if (!barPresent) return -Math.PI / 2; // Earth N-S vertical
+        const nx = 290, ny = 165, sx = 470, sy = 165;
+        const rN = Math.hypot(px - nx, py - ny) + 8;
+        const rS = Math.hypot(px - sx, py - sy) + 8;
+        const bx = (px - nx) / Math.pow(rN, 3) - (px - sx) / Math.pow(rS, 3);
+        const by = (py - ny) / Math.pow(rN, 3) - (py - sy) / Math.pow(rS, 3);
+        return Math.atan2(by, bx);
+      }
+
+      function tick() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        if (tab === 'oersted') {
+          const I = Number(currSlider.value);
+          const targetAngle = kClosed ? (revDir ? -1 : 1) * (0.35 + I * 0.16) : 0;
+          needleAngle += (targetAngle - needleAngle) * 0.14;
+          if (kClosed) wirePhase += (revDir ? -1 : 1) * I * 1.4;
+
+          // Circuit loop
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 4;
+          ctx.strokeRect(150, 80, 460, 175);
+
+          // Battery bottom
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(340, 240, 80, 30);
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(368, 238); ctx.lineTo(368, 272);
+          ctx.moveTo(392, 246); ctx.lineTo(392, 264);
+          ctx.stroke();
+          ctx.fillStyle = '#dc2626'; ctx.font = 'bold 14px sans-serif';
+          ctx.fillText(revDir ? '-' : '+', 354, 242);
+          ctx.fillStyle = '#2563eb';
+          ctx.fillText(revDir ? '+' : '-', 402, 242);
+          ctx.fillStyle = '#475569'; ctx.font = '12px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Nguồn điện', 380, 290);
+
+          // Switch K on left
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(136, 140, 28, 50);
+          ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(150, 140);
+          if (kClosed) ctx.lineTo(150, 190);
+          else ctx.lineTo(174, 152);
+          ctx.stroke();
+          ctx.fillStyle = '#0f172a'; ctx.font = 'bold 13px sans-serif';
+          ctx.fillText('Khoá K', 112, 168);
+
+          // Compass needle under wire AB
+          drawCompassNeedle(ctx, 380, 128, needleAngle, 68, true);
+
+          // Wire AB over needle
+          ctx.strokeStyle = kClosed ? '#d97706' : '#475569';
+          ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.moveTo(150, 80); ctx.lineTo(610, 80); ctx.stroke();
+
+          if (kClosed) {
+            ctx.fillStyle = '#f59e0b';
+            for (let gx = 170; gx <= 590; gx += 42) {
+              const offset = ((gx + wirePhase) % 420 + 420) % 420;
+              ctx.beginPath();
+              ctx.arc(170 + offset, 80, 4, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+
+          ctx.fillStyle = '#0f172a'; ctx.font = 'bold 14px sans-serif';
+          ctx.fillText('A', 165, 64);
+          ctx.fillText('B', 595, 64);
+          ctx.fillText('Dây dẫn AB song song với kim nam châm', 380, 52);
+
+          readout.innerHTML = kClosed
+            ? `<strong>Khoá K ĐÓNG (I = ${I.toFixed(1)} A):</strong> Có dòng điện chạy qua dây $AB$ $\\Rightarrow$ kim nam châm <strong style="color:#059669;">bị lệch ${Math.round(Math.abs(needleAngle) * 180 / Math.PI)}°</strong>! Chứng tỏ xung quanh dòng điện có <strong>từ trường</strong>.`
+            : `<strong>Khoá K MỞ:</strong> Không có dòng điện trong dây $AB$ $\\Rightarrow$ kim nam châm đứng yên song song với dây $AB$.`;
+        } else {
+          if (barPresent) {
+            drawMagnetBar(ctx, 270, 140, 220, 50, false, false);
+          } else {
+            ctx.fillStyle = '#dc2626'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('Bắc địa lí (N)', 380, 22);
+            ctx.fillStyle = '#2563eb';
+            ctx.fillText('Nam địa lí (S)', 380, 308);
+          }
+          const targetA = computeFieldAngleAt(probePos.x, probePos.y);
+          drawCompassNeedle(ctx, probePos.x, probePos.y, targetA, 38, true);
+          readout.innerHTML = barPresent
+            ? `<strong>Quan sát quanh thanh nam châm:</strong> Ở mỗi vị trí khác nhau quanh nam châm, kim nam châm thử định hướng theo chiều từ trường tại điểm đó.`
+            : `<strong>Đặt xa nam châm:</strong> Kim nam châm tự do chỉ chịu tác dụng của từ trường Trái Đất nên luôn nằm cân bằng theo hướng <strong>Bắc – Nam</strong>.`;
+        }
+        requestAnimationFrame(tick);
+      }
+
+      container.querySelectorAll('.sim-seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          btn.parentElement.querySelectorAll('.sim-seg-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          tab = btn.dataset.val;
+          panelOersted.style.display = tab === 'oersted' ? 'flex' : 'none';
+          panelProbe.style.display = tab === 'probe' ? 'flex' : 'none';
+        });
+      });
+      switchBtn.addEventListener('click', () => {
+        kClosed = !kClosed;
+        switchBtn.textContent = kClosed ? '⚡ Công tắc K: ĐANG ĐÓNG' : '⚡ Công tắc K: ĐANG MỞ';
+        switchBtn.className = kClosed ? 'btn btn-accent' : 'btn btn-primary';
+      });
+      container.querySelector('[data-action="reverse"]').addEventListener('click', () => { revDir = !revDir; });
+      toggleBarBtn.addEventListener('click', () => {
+        barPresent = !barPresent;
+        toggleBarBtn.textContent = barPresent ? '🧲 Bỏ thanh nam châm ra xa' : '🧲 Đặt thanh nam châm vào';
+      });
+      canvas.addEventListener('pointerdown', (e) => { if (tab === 'probe') { dragging = true; canvas.setPointerCapture(e.pointerId); } });
+      canvas.addEventListener('pointerup', () => { dragging = false; });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!dragging || tab !== 'probe') return;
+        const rect = canvas.getBoundingClientRect();
+        probePos.x = Math.max(45, Math.min(715, ((e.clientX - rect.left) / rect.width) * canvas.width));
+        probePos.y = Math.max(40, Math.min(290, ((e.clientY - rect.top) / rect.height) * canvas.height));
+      });
+      requestAnimationFrame(tick);
+    };
+
+    // SIM 19.2: Iron Filings Magnetic Spectrum (Từ phổ - Hình 19.2)
+    window.LESSON_SIMS['sim_19_2'] = function(container) {
+      container.innerHTML = `
+        <div class="sim-header">
+          <span class="sim-title">Mô phỏng Thí nghiệm Từ phổ (Hình 19.2, Trang 91)</span>
+          <span class="sim-subtitle">Rắc mạt sắt lên tấm nhựa trong suốt rồi gõ nhẹ để quan sát từ phổ</span>
+        </div>
+        <div class="sim-stage-wrap"><canvas class="sim-canvas" width="760" height="330"></canvas></div>
+        <div class="sim-controls">
+          <div class="sim-control-row">
+            <span class="sim-label">Cấu hình nam châm:</span>
+            <div class="sim-seg-group" data-group="cfg">
+              <button class="sim-seg-btn active" data-val="bar">Nam châm thẳng</button>
+              <button class="sim-seg-btn" data-val="u">Nam châm chữ U</button>
+              <button class="sim-seg-btn" data-val="ns">Hai cực khác tên (N–S)</button>
+              <button class="sim-seg-btn" data-val="nn">Hai cực cùng tên (N–N)</button>
+            </div>
+          </div>
+          <div class="sim-control-row">
+            <button class="btn btn-primary" data-action="sprinkle">1. Rắc mạt sắt đều</button>
+            <button class="btn btn-accent" data-action="tap">2. Gõ nhẹ tấm nhựa (Xếp từ phổ)</button>
+            <button class="btn" data-action="clear">↺ Xóa mạt sắt</button>
+          </div>
+          <div class="sim-readout" data-role="readout">Nhấn <strong>1. Rắc mạt sắt đều</strong> sau đó nhấn <strong>2. Gõ nhẹ tấm nhựa</strong> để quan sát hình ảnh từ phổ.</div>
+        </div>
+      `;
+      const canvas = container.querySelector('canvas');
+      const ctx = canvas.getContext('2d');
+      const readout = container.querySelector('[data-role="readout"]');
+      let cfg = 'bar';
+      let filings = [];
+      let tapFrames = 0;
+
+      function getFieldVec(x, y) {
+        let poles = [];
+        if (cfg === 'bar') poles = [{ x: 270, y: 165, q: 1 }, { x: 490, y: 165, q: -1 }];
+        else if (cfg === 'u') poles = [{ x: 315, y: 205, q: 1 }, { x: 445, y: 205, q: -1 }];
+        else if (cfg === 'ns') poles = [{ x: 255, y: 165, q: 1 }, { x: 325, y: 165, q: -1 }, { x: 435, y: 165, q: 1 }, { x: 505, y: 165, q: -1 }];
+        else poles = [{ x: 255, y: 165, q: -1 }, { x: 325, y: 165, q: 1 }, { x: 435, y: 165, q: 1 }, { x: 505, y: 165, q: -1 }];
+
+        let bx = 0, by = 0;
+        poles.forEach(p => {
+          const dx = x - p.x, dy = y - p.y;
+          const r2 = dx * dx + dy * dy + 220;
+          const inv = p.q / Math.pow(r2, 1.5);
+          bx += dx * inv;
+          by += dy * inv;
+        });
+        const mag = Math.hypot(bx, by);
+        return { bx, by, mag };
+      }
+
+      function sprinkle() {
+        filings = [];
+        for (let i = 0; i < 820; i++) {
+          filings.push({
+            x: 40 + Math.random() * 680,
+            y: 25 + Math.random() * 280,
+            a: Math.random() * Math.PI
+          });
+        }
+        tapFrames = 0;
+        readout.innerHTML = `<strong>Bước 1 hoàn tất:</strong> Lớp mạt sắt đang nằm rải rác đều trên tấm nhựa. Bây giờ hãy nhấn <strong>2. Gõ nhẹ tấm nhựa</strong>!`;
+        draw();
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Transparent plastic plate outline
+        ctx.fillStyle = 'rgba(224, 242, 254, 0.32)';
+        ctx.fillRect(30, 18, 700, 294);
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(30, 18, 700, 294);
+
+        if (cfg === 'bar') {
+          drawMagnetBar(ctx, 250, 140, 260, 50, false, false);
+        } else if (cfg === 'u') {
+          ctx.save();
+          ctx.lineWidth = 38; ctx.strokeStyle = '#475569';
+          ctx.beginPath(); ctx.arc(380, 120, 65, Math.PI, 0, false); ctx.stroke();
+          ctx.fillStyle = '#dc2626'; ctx.fillRect(296, 120, 38, 95);
+          ctx.fillStyle = '#2563eb'; ctx.fillRect(426, 120, 38, 95);
+          ctx.fillStyle = '#fff'; ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('N', 315, 195); ctx.fillText('S', 445, 195);
+          ctx.restore();
+        } else if (cfg === 'ns') {
+          drawMagnetBar(ctx, 175, 140, 170, 48, false, false);
+          drawMagnetBar(ctx, 415, 140, 170, 48, false, false);
+        } else {
+          drawMagnetBar(ctx, 175, 140, 170, 48, true, false);
+          drawMagnetBar(ctx, 415, 140, 170, 48, false, false);
+        }
+
+        // Draw filings
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 1.7;
+        filings.forEach(f => {
+          const dx = Math.cos(f.a) * 5;
+          const dy = Math.sin(f.a) * 5;
+          ctx.beginPath();
+          ctx.moveTo(f.x - dx, f.y - dy);
+          ctx.lineTo(f.x + dx, f.y + dy);
+          ctx.stroke();
+        });
+      }
+
+      function animateTap() {
+        if (tapFrames <= 0) return;
+        tapFrames--;
+        filings.forEach(f => {
+          const { bx, by, mag } = getFieldVec(f.x, f.y);
+          const targetA = Math.atan2(by, bx);
+          // Shortest angle alignment (iron filings are symmetric 180 deg)
+          let diff = targetA - f.a;
+          while (diff > Math.PI / 2) diff -= Math.PI;
+          while (diff < -Math.PI / 2) diff += Math.PI;
+          f.a += diff * 0.25;
+          // Drift slightly along gradient towards denser field chains
+          const step = Math.min(1.6, mag * 6500);
+          f.x += (Math.random() - 0.5) * 1.4 + (bx / (mag + 1e-6)) * (Math.random() - 0.5) * step;
+          f.y += (Math.random() - 0.5) * 1.4 + (by / (mag + 1e-6)) * (Math.random() - 0.5) * step;
+          f.x = Math.max(38, Math.min(722, f.x));
+          f.y = Math.max(26, Math.min(304, f.y));
+        });
+        draw();
+        if (tapFrames > 0) requestAnimationFrame(animateTap);
+        else readout.innerHTML = `<strong>Kết quả từ phổ:</strong> Các đường mạt sắt xếp <strong>dày</strong> ở vùng từ trường mạnh (hai cực) và <strong>thưa</strong> dần ở vùng từ trường yếu!`;
+      }
+
+      container.querySelectorAll('.sim-seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          btn.parentElement.querySelectorAll('.sim-seg-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          cfg = btn.dataset.val;
+          if (filings.length > 0) { tapFrames = 32; requestAnimationFrame(animateTap); }
+          else draw();
+        });
+      });
+      container.querySelector('[data-action="sprinkle"]').addEventListener('click', sprinkle);
+      container.querySelector('[data-action="tap"]').addEventListener('click', () => {
+        if (filings.length === 0) sprinkle();
+        tapFrames = 42;
+        requestAnimationFrame(animateTap);
+      });
+      container.querySelector('[data-action="clear"]').addEventListener('click', () => {
+        filings = []; tapFrames = 0; draw();
+        readout.innerHTML = `Đã xóa mạt sắt. Nhấn <strong>1. Rắc mạt sắt đều</strong> để bắt đầu lại.`;
+      });
+      draw();
+    };
+
+    // SIM 19.3: Magnetic Field Lines & Direction (Hình 19.3, 19.4, 19.5, 19.6)
+    window.LESSON_SIMS['sim_19_3'] = function(container) {
+      container.innerHTML = `
+        <div class="sim-header">
+          <span class="sim-title">Mô phỏng Đường sức từ &amp; Xác định chiều (Hình 19.3 – 19.6, Trang 91–92)</span>
+          <span class="sim-subtitle">Kéo kim nam châm nhỏ dọc theo đường sức để kiểm chứng quy ước chiều từ N → S</span>
+        </div>
+        <div class="sim-stage-wrap"><canvas class="sim-canvas" width="760" height="330"></canvas></div>
+        <div class="sim-controls">
+          <div class="sim-control-row">
+            <span class="sim-label">Bài thực hành:</span>
+            <div class="sim-seg-group" data-group="mode">
+              <button class="sim-seg-btn active" data-val="bar">Nam châm thẳng (H.19.3–19.4)</button>
+              <button class="sim-seg-btn" data-val="ex195">Bài tập H.19.5 (S bên trái)</button>
+              <button class="sim-seg-btn" data-val="u">Nam châm chữ U (H.19.6)</button>
+            </div>
+          </div>
+          <div class="sim-control-row">
+            <button class="btn btn-primary" data-action="mark">✏️ Đánh dấu mũi tên tại kim</button>
+            <button class="btn" data-action="toggle-lines">👁️ Hiện/Ẩn tất cả mũi tên</button>
+            <button class="btn" data-action="clear-marks">↺ Xóa dấu đã vẽ</button>
+          </div>
+          <div class="sim-readout" data-role="readout"></div>
+        </div>
+      `;
+      const canvas = container.querySelector('canvas');
+      const ctx = canvas.getContext('2d');
+      const readout = container.querySelector('[data-role="readout"]');
+      let mode = 'bar';
+      let showArrows = true;
+      let probe = { x: 380, y: 72 };
+      let marks = [];
+      let dragging = false;
+
+      function getField(px, py) {
+        let poles = [];
+        if (mode === 'bar') poles = [{ x: 280, y: 165, q: 1 }, { x: 480, y: 165, q: -1 }];
+        else if (mode === 'ex195') poles = [{ x: 280, y: 165, q: -1 }, { x: 480, y: 165, q: 1 }];
+        else poles = [{ x: 315, y: 205, q: 1 }, { x: 445, y: 205, q: -1 }];
+
+        let bx = 0, by = 0;
+        poles.forEach(p => {
+          const dx = px - p.x, dy = py - p.y;
+          const r2 = dx * dx + dy * dy + 250;
+          const inv = p.q / Math.pow(r2, 1.5);
+          bx += dx * inv; by += dy * inv;
+        });
+        return Math.atan2(by, bx);
+      }
+
+      function drawArrow(x, y, ang) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(ang);
+        ctx.fillStyle = '#0284c7';
+        ctx.beginPath();
+        ctx.moveTo(8, 0); ctx.lineTo(-5, -5); ctx.lineTo(-5, 5); ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Draw field lines mathematically
+        ctx.strokeStyle = 'rgba(2, 132, 199, 0.48)';
+        ctx.lineWidth = 2;
+
+        if (mode === 'bar' || mode === 'ex195') {
+          const dir = mode === 'bar' ? 1 : -1;
+          [40, 80, 125].forEach(amp => {
+            [-1, 1].forEach(sign => {
+              ctx.beginPath();
+              ctx.moveTo(280, 165);
+              ctx.bezierCurveTo(260, 165 + sign * amp, 500, 165 + sign * amp, 480, 165);
+              ctx.stroke();
+              if (showArrows) {
+                const aTop = getField(380, 165 + sign * amp * 0.75);
+                drawArrow(380, 165 + sign * amp * 0.75, aTop);
+              }
+            });
+          });
+          // Axis line
+          ctx.beginPath(); ctx.moveTo(90, 165); ctx.lineTo(670, 165); ctx.stroke();
+          if (showArrows) {
+            drawArrow(160, 165, dir === 1 ? Math.PI : 0);
+            drawArrow(600, 165, dir === 1 ? Math.PI : 0);
+          }
+          drawMagnetBar(ctx, 260, 142, 240, 46, mode === 'ex195', false);
+        } else {
+          // U magnet field lines between parallel legs + outside arcs
+          [135, 160, 185, 210].forEach(ly => {
+            ctx.beginPath();
+            ctx.moveTo(332, ly);
+            ctx.lineTo(428, ly);
+            ctx.stroke();
+            if (showArrows) drawArrow(380, ly, 0);
+          });
+          [45, 90].forEach(amp => {
+            ctx.beginPath();
+            ctx.moveTo(315, 222);
+            ctx.bezierCurveTo(315, 222 + amp, 445, 222 + amp, 445, 222);
+            ctx.stroke();
+            if (showArrows) drawArrow(380, 222 + amp * 0.75, 0);
+          });
+          ctx.save();
+          ctx.lineWidth = 36; ctx.strokeStyle = '#475569';
+          ctx.beginPath(); ctx.arc(380, 125, 65, Math.PI, 0, false); ctx.stroke();
+          ctx.fillStyle = '#dc2626'; ctx.fillRect(297, 125, 36, 95);
+          ctx.fillStyle = '#2563eb'; ctx.fillRect(427, 125, 36, 95);
+          ctx.fillStyle = '#fff'; ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('N', 315, 180); ctx.fillText('S', 445, 180);
+          ctx.restore();
+        }
+
+        // User-placed directional marks
+        marks.forEach(m => {
+          ctx.save();
+          ctx.translate(m.x, m.y);
+          ctx.rotate(m.a);
+          ctx.fillStyle = '#059669';
+          ctx.beginPath();
+          ctx.moveTo(10, 0); ctx.lineTo(-6, -6); ctx.lineTo(-6, 6); ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        });
+
+        const ang = getField(probe.x, probe.y);
+        drawCompassNeedle(ctx, probe.x, probe.y, ang, 32, true);
+
+        readout.innerHTML = mode === 'u'
+          ? `<strong>Nhận xét Hình 19.6 (Nam châm chữ U):</strong> Ở khoảng giữa hai nhánh chữ U, các đường sức từ là những đường gần như <strong>thẳng, song song và cách đều</strong> (từ trường đều), có chiều đi từ cực <strong>N</strong> sang cực <strong>S</strong>.`
+          : `<strong>Quy ước chiều đường sức từ:</strong> Chiều đi từ cực Nam (S) đến cực Bắc (N) xuyên dọc kim nam châm thử. Ở bên ngoài nam châm, đường sức từ luôn <strong>đi ra từ cực Bắc (N), đi vào cực Nam (S)</strong>.`;
+      }
+
+      container.querySelectorAll('.sim-seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          btn.parentElement.querySelectorAll('.sim-seg-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          mode = btn.dataset.val;
+          marks = [];
+          draw();
+        });
+      });
+      container.querySelector('[data-action="mark"]').addEventListener('click', () => {
+        marks.push({ x: probe.x, y: probe.y, a: getField(probe.x, probe.y) });
+        draw();
+      });
+      container.querySelector('[data-action="toggle-lines"]').addEventListener('click', () => {
+        showArrows = !showArrows;
+        draw();
+      });
+      container.querySelector('[data-action="clear-marks"]').addEventListener('click', () => {
+        marks = [];
+        draw();
+      });
+      canvas.addEventListener('pointerdown', (e) => { dragging = true; canvas.setPointerCapture(e.pointerId); });
+      canvas.addEventListener('pointerup', () => { dragging = false; });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const rect = canvas.getBoundingClientRect();
+        probe.x = Math.max(40, Math.min(720, ((e.clientX - rect.left) / rect.width) * canvas.width));
+        probe.y = Math.max(35, Math.min(295, ((e.clientY - rect.top) / rect.height) * canvas.height));
+        draw();
+      });
+      draw();
+    };
+  </script>
+  <script>
+    // SIM 19.4: Earth's Magnetic Field (Hình 19.7, Trang 93)
+    window.LESSON_SIMS['sim_19_4'] = function(container) {
+      container.innerHTML = `
+        <div class="sim-header">
+          <span class="sim-title">Mô phỏng Từ trường Trái Đất (Hình 19.7, Trang 93)</span>
+          <span class="sim-subtitle">Kéo kim la bàn quanh Trái Đất để thấy cực Bắc địa từ không trùng cực Bắc địa lí</span>
+        </div>
+        <div class="sim-stage-wrap"><canvas class="sim-canvas" width="760" height="360"></canvas></div>
+        <div class="sim-controls">
+          <div class="sim-control-row">
+            <button class="btn btn-primary" data-action="toggle-axis">🧭 Hiện/Ẩn nam châm giả định trong Trái Đất</button>
+            <button class="btn" data-action="preset-north">📍 Đặt kim gần Bắc bán cầu</button>
+            <button class="btn" data-action="preset-eq">📍 Đặt kim gần Xích đạo</button>
+          </div>
+          <div class="sim-readout" data-role="readout"></div>
+        </div>
+      `;
+      const canvas = container.querySelector('canvas');
+      const ctx = canvas.getContext('2d');
+      const readout = container.querySelector('[data-role="readout"]');
+      let showInnerMagnet = true;
+      let probeAngle = -Math.PI / 4; // around Earth
+      let dragging = false;
+
+      const cx = 380, cy = 180, R = 86;
+      const tilt = -11.5 * Math.PI / 180; // Geographic N is top; Magnetic S-pole of Earth is near North pole
+
+      function getEarthFieldAngle(px, py) {
+        // Magnetic dipole inside Earth: South magnetic pole (q=-1) at top-left, North magnetic pole (q=+1) at bottom-right
+        const d = 56;
+        const topPole = { x: cx + Math.sin(tilt) * d, y: cy - Math.cos(tilt) * d, q: -1 };
+        const botPole = { x: cx - Math.sin(tilt) * d, y: cy + Math.cos(tilt) * d, q: 1 };
+        let bx = 0, by = 0;
+        [topPole, botPole].forEach(p => {
+          const dx = px - p.x, dy = py - p.y;
+          const r2 = dx * dx + dy * dy + 200;
+          const inv = p.q / Math.pow(r2, 1.5);
+          bx += dx * inv; by += dy * inv;
+        });
+        return Math.atan2(by, bx);
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Field lines outside Earth (South hemisphere -> North hemisphere)
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(tilt);
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+        ctx.lineWidth = 2;
+        [145, 225, 320].forEach(amp => {
+          [-1, 1].forEach(side => {
+            ctx.beginPath();
+            ctx.moveTo(0, 62);
+            ctx.bezierCurveTo(side * amp, 120, side * amp, -120, 0, -62);
+            ctx.stroke();
+            // Upward arrow (South hemisphere -> North hemisphere)
+            const ax = side * amp * 0.75;
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath();
+            ctx.moveTo(ax, -10); ctx.lineTo(ax - 5, 4); ctx.lineTo(ax + 5, 4); ctx.closePath();
+            ctx.fill();
+          });
+        });
+        ctx.restore();
+
+        // Earth sphere
+        const grad = ctx.createRadialGradient(cx - 24, cy - 24, 15, cx, cy, R);
+        grad.addColorStop(0, '#38bdf8');
+        grad.addColorStop(0.65, '#0284c7');
+        grad.addColorStop(1, '#1e3a8a');
+        ctx.beginPath();
+        ctx.arc(cx, cy, R, 0, Math.PI * 2);
+        ctx.fillStyle = grad;
+        ctx.fill();
+        ctx.strokeStyle = '#7dd3fc';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Continents hint
+        ctx.fillStyle = 'rgba(34, 197, 94, 0.45)';
+        ctx.beginPath(); ctx.ellipse(cx - 24, cy - 18, 22, 30, 0.4, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(cx + 30, cy + 12, 26, 20, -0.3, 0, Math.PI * 2); ctx.fill();
+
+        // Geographic axis (vertical dashed)
+        ctx.strokeStyle = '#f8fafc';
+        ctx.setLineDash([5, 4]);
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(cx, cy - R - 42); ctx.lineTo(cx, cy + R + 42); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 12px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Cực Bắc địa lí', cx + 48, cy - R - 26);
+        ctx.fillText('Cực Nam địa lí', cx - 48, cy + R + 34);
+
+        // Inner magnet model
+        if (showInnerMagnet) {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(tilt);
+          // Top is South magnetic pole (blue S) -> attracts N of compass!
+          ctx.fillStyle = '#2563eb';
+          ctx.fillRect(-14, -56, 28, 56);
+          ctx.fillStyle = '#dc2626';
+          ctx.fillRect(-14, 0, 28, 56);
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.2;
+          ctx.strokeRect(-14, -56, 28, 112);
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 13px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('S', 0, -28);
+          ctx.fillText('N', 0, 28);
+          ctx.restore();
+        }
+
+        // Magnetic pole labels
+        const mxTop = cx - Math.sin(tilt) * (R + 28);
+        const myTop = cy - Math.cos(tilt) * (R + 28);
+        ctx.fillStyle = '#fde047';
+        ctx.font = 'bold 12px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText('Cực Bắc địa từ (thói quen gọi)', mxTop + 14, myTop + 6);
+
+        // Probe compass around Earth
+        const px = cx + Math.cos(probeAngle) * (R + 46);
+        const py = cy + Math.sin(probeAngle) * (R + 46);
+        const fAng = getEarthFieldAngle(px, py);
+        drawCompassNeedle(ctx, px, py, fAng, 28, true);
+
+        readout.innerHTML = `<strong>Giải thích vật lí (Trang 93):</strong> Bên ngoài Trái Đất, đường sức từ có chiều đi từ <strong>Nam bán cầu $\\rightarrow$ Bắc bán cầu</strong>. Do đó, ở gần cực Bắc địa lí thực chất là cực Nam (<strong>S</strong>) của nam châm Trái Đất nên mới hút đầu Bắc (<strong>N</strong>, màu đỏ) của kim la bàn; và <strong>hai trục địa lí – địa từ lệch nhau</strong> nên cực Bắc địa từ không trùng cực Bắc địa lí.`;
+      }
+
+      container.querySelector('[data-action="toggle-axis"]').addEventListener('click', () => {
+        showInnerMagnet = !showInnerMagnet;
+        draw();
+      });
+      container.querySelector('[data-action="preset-north"]').addEventListener('click', () => {
+        probeAngle = -Math.PI * 0.32;
+        draw();
+      });
+      container.querySelector('[data-action="preset-eq"]').addEventListener('click', () => {
+        probeAngle = 0.08;
+        draw();
+      });
+      canvas.addEventListener('pointerdown', (e) => { dragging = true; canvas.setPointerCapture(e.pointerId); });
+      canvas.addEventListener('pointerup', () => { dragging = false; });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const rect = canvas.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * canvas.width;
+        const y = ((e.clientY - rect.top) / rect.height) * canvas.height;
+        probeAngle = Math.atan2(y - cy, x - cx);
+        draw();
+      });
+      draw();
+    };
+
+    // SIM 19.5: Compass Usage & 20 deg NE Example (Bảng 19.1 & Hình 19.9)
+    window.LESSON_SIMS['sim_19_5'] = function(container) {
+      container.innerHTML = `
+        <div class="sim-header">
+          <span class="sim-title">Mô phỏng Thực hành La bàn (Bảng 19.1 &amp; Ví dụ Hình 19.9, Trang 93–94)</span>
+          <span class="sim-subtitle">Thực hành 3 bước đo hướng: Tránh vật từ → Xoay vỏ trùng vạch N → Đọc góc</span>
+        </div>
+        <div class="sim-stage-wrap"><canvas class="sim-canvas" width="760" height="340"></canvas></div>
+        <div class="sim-controls">
+          <div class="sim-control-row">
+            <span class="sim-label">Hướng đứng trước mặt:</span>
+            <input type="range" class="sim-range" data-role="facing" min="0" max="359" value="20">
+            <span class="sim-label" style="min-width:110px;">Xoay vỏ la bàn:</span>
+            <input type="range" class="sim-range" data-role="bezel" min="0" max="359" value="20">
+          </div>
+          <div class="sim-control-row">
+            <button class="btn btn-primary" data-action="align">Bước 2: Xoay vỏ trùng kim đỏ (vạch N)</button>
+            <button class="btn" data-action="ex20">📌 Ví dụ SGK H.19.9 (20° Đông Bắc)</button>
+            <button class="btn btn-danger" data-action="interfere">🧲 Bước 1: Thử đặt nam châm lại gần</button>
+          </div>
+          <div class="sim-readout" data-role="readout"></div>
+        </div>
+      `;
+      const canvas = container.querySelector('canvas');
+      const ctx = canvas.getContext('2d');
+      const facingSlider = container.querySelector('[data-role="facing"]');
+      const bezelSlider = container.querySelector('[data-role="bezel"]');
+      const readout = container.querySelector('[data-role="readout"]');
+      const interfereBtn = container.querySelector('[data-action="interfere"]');
+      let magnetNear = false;
+
+      const dirs8 = [
+        { code: 'N', name: 'Bắc', ang: 0 },
+        { code: 'NE', name: 'Đông Bắc', ang: 45 },
+        { code: 'E', name: 'Đông', ang: 90 },
+        { code: 'SE', name: 'Đông Nam', ang: 135 },
+        { code: 'S', name: 'Nam', ang: 180 },
+        { code: 'SW', name: 'Tây Nam', ang: 225 },
+        { code: 'W', name: 'Tây', ang: 270 },
+        { code: 'NW', name: 'Tây Bắc', ang: 315 }
+      ];
+
+      function getClosestDir(deg) {
+        let best = dirs8[0], minD = 999;
+        dirs8.forEach(d => {
+          const diff = Math.abs(((deg - d.ang + 540) % 360) - 180);
+          if (diff < minD) { minD = diff; best = d; }
+        });
+        return best;
+      }
+
+      function draw() {
+        const facingDeg = Number(facingSlider.value); // 0 = True North
+        const bezelDeg = Number(bezelSlider.value);
+        const interferenceOffset = magnetNear ? 52 : 0;
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        const cx = 380, cy = 178, R = 112;
+
+        // Direction arrow before the user ("Hướng trước mặt")
+        ctx.strokeStyle = '#0d9488';
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(cx, cy - R - 6); ctx.lineTo(cx, 26); ctx.stroke();
+        ctx.fillStyle = '#0d9488';
+        ctx.beginPath(); ctx.moveTo(cx, 18); ctx.lineTo(cx - 7, 32); ctx.lineTo(cx + 7, 32); ctx.closePath(); ctx.fill();
+        ctx.font = 'bold 13px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`Hướng trước mặt (${facingDeg}°)`, cx + 108, 30);
+
+        // Outer compass case
+        ctx.beginPath();
+        ctx.arc(cx, cy, R + 12, 0, Math.PI * 2);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fill();
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Rotating bezel dial
+        ctx.save();
+        ctx.translate(cx, cy);
+        // If user faces `facingDeg` clockwise from North, North is at `-facingDeg` relative to straight up.
+        // Rotating the dial manually by `bezelDeg` relative to the case:
+        const dialAngle = (bezelDeg - facingDeg) * Math.PI / 180;
+        ctx.rotate(dialAngle);
+
+        ctx.beginPath();
+        ctx.arc(0, 0, R, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.strokeStyle = '#64748b';
+        ctx.stroke();
+
+        // Ticks & degree numbers
+        for (let d = 0; d < 360; d += 10) {
+          const rad = (d - 90) * Math.PI / 180;
+          const r1 = d % 30 === 0 ? R - 14 : R - 8;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(rad) * r1, Math.sin(rad) * r1);
+          ctx.lineTo(Math.cos(rad) * R, Math.sin(rad) * R);
+          ctx.strokeStyle = d === 0 ? '#dc2626' : '#475569';
+          ctx.lineWidth = d % 30 === 0 ? 2 : 1;
+          ctx.stroke();
+        }
+        dirs8.forEach(dir => {
+          const rad = (dir.ang - 90) * Math.PI / 180;
+          ctx.save();
+          ctx.translate(Math.cos(rad) * (R - 28), Math.sin(rad) * (R - 28));
+          ctx.rotate(rad + Math.PI / 2);
+          ctx.fillStyle = dir.code === 'N' ? '#dc2626' : '#0f172a';
+          ctx.font = dir.code.length === 1 ? 'bold 14px sans-serif' : 'bold 11px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(dir.code, 0, 0);
+          ctx.restore();
+        });
+        ctx.restore();
+
+        // Magnetic needle always points to True North (-facingDeg - 90 deg) + interference
+        const needleCanvasAngle = (-facingDeg + interferenceOffset - 90) * Math.PI / 180;
+        drawCompassNeedle(ctx, cx, cy, needleCanvasAngle, 74, true);
+
+        // Nearby disturbing magnet visual
+        if (magnetNear) {
+          drawMagnetBar(ctx, 560, 148, 140, 42, false, false);
+          ctx.fillStyle = '#dc2626';
+          ctx.font = 'bold 12px "Plus Jakarta Sans", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('⚠️ Nhiễu từ trường!', 630, 134);
+        }
+
+        const aligned = (bezelDeg % 360) === 0 && !magnetNear;
+        const cDir = getClosestDir(facingDeg);
+        if (magnetNear) {
+          readout.innerHTML = `<strong style="color:#dc2626;">Vi phạm Bước 1!</strong> Nam châm đặt gần làm kim la bàn bị lệch sai hướng thực tế tới <span class="mono-num">${interferenceOffset}°</span>. Hãy đưa nam châm ra xa!`;
+        } else if (!aligned) {
+          readout.innerHTML = `<strong>Chưa căn khớp Bước 2:</strong> Vạch chữ <strong>N</strong> trên mặt chia độ chưa trùng với đầu kim màu đỏ. Nhấn nút <strong>Bước 2: Xoay vỏ trùng kim đỏ</strong> để đọc góc chính xác.`;
+        } else {
+          readout.innerHTML = `<strong>Kết quả đo (Bước 3):</strong> Góc trước mặt lệch <span class="mono-num" style="color:#0369a1;font-weight:700;">${facingDeg}°</span> (gần hướng <strong>${cDir.code} – ${cDir.name}</strong>). ${facingDeg === 20 ? 'Đúng ví dụ Hình 19.9 SGK: lệch $20^\\circ$ về phía Đông Bắc!' : ''}`;
+        }
+      }
+
+      facingSlider.addEventListener('input', () => { draw(); });
+      bezelSlider.addEventListener('input', () => { draw(); });
+      container.querySelector('[data-action="align"]').addEventListener('click', () => {
+        bezelSlider.value = 0;
+        draw();
+      });
+      container.querySelector('[data-action="ex20"]').addEventListener('click', () => {
+        magnetNear = false;
+        interfereBtn.textContent = '🧲 Bước 1: Thử đặt nam châm lại gần';
+        facingSlider.value = 20;
+        bezelSlider.value = 0;
+        draw();
+      });
+      interfereBtn.addEventListener('click', () => {
+        magnetNear = !magnetNear;
+        interfereBtn.textContent = magnetNear ? '✅ Đưa nam châm ra xa la bàn' : '🧲 Bước 1: Thử đặt nam châm lại gần';
+        draw();
+      });
+      // Start aligned at 20 deg NE example
+      bezelSlider.value = 0;
+      draw();
+    };
+
+    // SIM 19.6: Build Simple Compass (Hình 19.10, Trang 94)
+    window.LESSON_SIMS['sim_19_6'] = function(container) {
+      container.innerHTML = `
+        <div class="sim-header">
+          <span class="sim-title">Mô phỏng Thực hành Chế tạo La bàn đơn giản (Hình 19.10, Trang 94)</span>
+          <span class="sim-subtitle">Làm theo 3 bước: Xát kim 30 lần → Thử hút kim thứ 2 → Thả trên xốp trong cốc nước</span>
+        </div>
+        <div class="sim-stage-wrap"><canvas class="sim-canvas" width="760" height="310"></canvas></div>
+        <div class="sim-controls">
+          <div class="sim-control-row">
+            <button class="btn btn-primary" data-action="rub1">1a. Xát kim 1 lần</button>
+            <button class="btn btn-primary" data-action="rub30">1b. Xát đủ 30 lần</button>
+            <button class="btn" data-action="test-attract">2. Kiểm tra hút kim chưa xát</button>
+            <button class="btn btn-accent" data-action="float">3. Đặt lên xốp thả cốc nước</button>
+            <button class="btn" data-action="reset">↺ Làm lại</button>
+          </div>
+          <div class="sim-readout" data-role="readout"></div>
+        </div>
+      `;
+      const canvas = container.querySelector('canvas');
+      const ctx = canvas.getContext('2d');
+      const readout = container.querySelector('[data-role="readout"]');
+
+      let rubCount = 0;
+      let step = 'rub'; // 'rub', 'test', 'float'
+      let floatAngle = 0.7; // starts random, rotates to 0 (North-South)
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        if (step === 'rub') {
+          drawMagnetBar(ctx, 130, 80, 190, 46, false, false);
+          // Needle being magnetized
+          ctx.fillStyle = '#64748b';
+          ctx.fillRect(260, 175, 220, 8);
+          ctx.beginPath(); ctx.moveTo(480, 175); ctx.lineTo(506, 179); ctx.lineTo(480, 183); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.arc(260, 179, 7, 0, Math.PI * 2); ctx.strokeStyle = '#475569'; ctx.lineWidth = 3; ctx.stroke();
+
+          // Progress bar
+          ctx.fillStyle = '#e2e8f0'; ctx.fillRect(220, 235, 320, 18);
+          ctx.fillStyle = rubCount >= 30 ? '#059669' : '#0284c7';
+          ctx.fillRect(220, 235, Math.min(320, (rubCount / 30) * 320), 18);
+          ctx.strokeStyle = '#94a3b8'; ctx.strokeRect(220, 235, 320, 18);
+          ctx.fillStyle = '#0f172a'; ctx.font = 'bold 13px "IBM Plex Mono", monospace'; ctx.textAlign = 'center';
+          ctx.fillText(`Số lần xát: ${rubCount} / 30`, 380, 272);
+
+          readout.innerHTML = rubCount < 30
+            ? `<strong>Bước 1:</strong> Xát nhẹ đầu kim khoảng <strong>30 lần</strong> vào cực Bắc (N) và lỗ kim vào cực Nam (S) để nhiễm từ cho kim thép.`
+            : `<strong>Đã nhiễm từ xong (30/30 lần)!</strong> Chuyển sang <strong>Bước 2: Kiểm tra hút kim chưa xát</strong> hoặc <strong>Bước 3: Thả cốc nước</strong>.`;
+        } else if (step === 'test') {
+          const magnetized = rubCount >= 10;
+          // Magnetized needle
+          ctx.fillStyle = '#334155';
+          ctx.fillRect(220, 120, 220, 10);
+          ctx.beginPath(); ctx.moveTo(440, 120); ctx.lineTo(466, 125); ctx.lineTo(440, 130); ctx.closePath(); ctx.fill();
+          // Second unmagnetized needle
+          const y2 = magnetized ? 132 : 215;
+          ctx.fillStyle = '#94a3b8';
+          ctx.fillRect(280, y2, 180, 8);
+          ctx.fillStyle = '#0f172a'; ctx.font = 'bold 13px "Plus Jakarta Sans", sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(magnetized ? '✅ Kim đã nhiễm từ hút chặt chiếc kim thép thứ 2!' : '⚠️ Chưa xát đủ — không hút được kim thứ 2!', 380, 260);
+          readout.innerHTML = magnetized
+            ? `<strong>Kiểm tra thành công:</strong> Chiếc kim đã cọ xát hút được kim còn lại, chứng tỏ nó đã trở thành một <strong>kim nam châm</strong>.`
+            : `<strong>Chưa đạt:</strong> Hãy quay lại xát kim nhiều lần hơn (tối thiểu 10–30 lần) rồi kiểm tra lại.`;
+        } else {
+          // Cup of water from top-down view
+          ctx.beginPath(); ctx.arc(380, 155, 118, 0, Math.PI * 2);
+          ctx.fillStyle = '#bae6fd'; ctx.fill();
+          ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 6; ctx.stroke();
+
+          ctx.fillStyle = '#dc2626'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('Hướng Bắc (N)', 380, 22);
+          ctx.fillStyle = '#2563eb';
+          ctx.fillText('Hướng Nam (S)', 380, 294);
+
+          // Foam disc + needle rotating to North-South (-PI/2)
+          ctx.save();
+          ctx.translate(380, 155);
+          ctx.rotate(floatAngle);
+          ctx.beginPath(); ctx.arc(0, 0, 56, 0, Math.PI * 2);
+          ctx.fillStyle = '#fef3c7'; ctx.fill();
+          ctx.strokeStyle = '#d97706'; ctx.lineWidth = 2; ctx.stroke();
+          // Needle on foam
+          ctx.fillStyle = '#dc2626'; ctx.fillRect(0, -4, 48, 8);
+          ctx.fillStyle = '#2563eb'; ctx.fillRect(-48, -4, 48, 8);
+          ctx.restore();
+
+          readout.innerHTML = rubCount >= 10
+            ? `<strong>Bước 3 hoàn tất:</strong> Miếng xốp nổi trên nước cho phép kim nam châm tự do xoay và luôn dừng lại chỉ đúng hướng <strong>Bắc – Nam</strong>!`
+            : `<strong>Lưu ý:</strong> Vì kim chưa được cọ xát đủ để nhiễm từ nên nó không tự định hướng Bắc – Nam.`;
+        }
+      }
+
+      function animateFloat() {
+        if (step !== 'float' || rubCount < 10) return;
+        const target = -Math.PI / 2;
+        const diff = Math.atan2(Math.sin(target - floatAngle), Math.cos(target - floatAngle));
+        if (Math.abs(diff) > 0.01) {
+          floatAngle += diff * 0.08;
+          draw();
+          requestAnimationFrame(animateFloat);
+        } else {
+          floatAngle = target;
+          draw();
+        }
+      }
+
+      container.querySelector('[data-action="rub1"]').addEventListener('click', () => {
+        step = 'rub'; rubCount = Math.min(30, rubCount + 1); draw();
+      });
+      container.querySelector('[data-action="rub30"]').addEventListener('click', () => {
+        step = 'rub'; rubCount = 30; draw();
+      });
+      container.querySelector('[data-action="test-attract"]').addEventListener('click', () => {
+        step = 'test'; draw();
+      });
+      container.querySelector('[data-action="float"]').addEventListener('click', () => {
+        step = 'float'; floatAngle = 0.85; draw(); requestAnimationFrame(animateFloat);
+      });
+      container.querySelector('[data-action="reset"]').addEventListener('click', () => {
+        step = 'rub'; rubCount = 0; draw();
+      });
+      draw();
+    };
+
+    // SIM 20.1: Electromagnet (Hình 20.1) & Scrapyard Crane Example (Trang 96)
+    window.LESSON_SIMS['sim_20_1'] = function(container) {
+      container.innerHTML = `
+        <div class="sim-header">
+          <span class="sim-title">Mô phỏng Nam châm điện (Hình 20.1) &amp; Ví dụ Cần cẩu dọn rác kim loại (Trang 96)</span>
+          <span class="sim-subtitle">Thay đổi dòng điện, số vòng dây và lõi sắt non để điều khiển từ trường</span>
+        </div>
+        <div class="sim-stage-wrap"><canvas class="sim-canvas" width="760" height="330"></canvas></div>
+        <div class="sim-controls">
+          <div class="sim-control-row">
+            <span class="sim-label">Chế độ:</span>
+            <div class="sim-seg-group" data-group="tab">
+              <button class="sim-seg-btn active" data-val="lab">Thí nghiệm H.20.1 (A, B, E, K)</button>
+              <button class="sim-seg-btn" data-val="crane">Ví dụ Cần cẩu dọn rác kim loại</button>
+            </div>
+          </div>
+          <div class="sim-control-row" data-panel="lab">
+            <button class="btn btn-primary" data-action="k">⚡ Khoá K: ĐANG MỞ</button>
+            <button class="btn btn-accent" data-action="core">🔩 Lõi sắt non B: ĐANG LỒNG</button>
+            <span class="sim-label" style="min-width:95px;">Nguồn E:</span>
+            <input type="range" class="sim-range" data-role="volts" min="1.5" max="9" step="1.5" value="4.5">
+            <span class="sim-label" style="min-width:95px;">Số vòng dây:</span>
+            <input type="range" class="sim-range" data-role="turns" min="10" max="50" step="10" value="30">
+          </div>
+          <div class="sim-control-row" data-panel="crane" style="display:none;">
+            <button class="btn btn-primary" data-action="crane-power">⚡ Bật dòng điện vào nam châm</button>
+            <button class="btn" data-action="crane-move">🏗️ Di chuyển sang thùng xe chở rác</button>
+            <button class="btn" data-action="crane-reset">↺ Thử lại</button>
+          </div>
+          <div class="sim-readout" data-role="readout"></div>
+        </div>
+      `;
+      const canvas = container.querySelector('canvas');
+      const ctx = canvas.getContext('2d');
+      const readout = container.querySelector('[data-role="readout"]');
+      const kBtn = container.querySelector('[data-action="k"]');
+      const coreBtn = container.querySelector('[data-action="core"]');
+      const voltsSlider = container.querySelector('[data-role="volts"]');
+      const turnsSlider = container.querySelector('[data-role="turns"]');
+      const panelLab = container.querySelector('[data-panel="lab"]');
+      const panelCrane = container.querySelector('[data-panel="crane"]');
+      const cranePowBtn = container.querySelector('[data-action="crane-power"]');
+
+      let tab = 'lab', kClosed = false, hasCore = true;
+      let cranePow = false, craneAtTruck = false, craneX = 200, scrapY = 250, scrapX = 200;
+
+      function tick() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        if (tab === 'lab') {
+          const V = Number(voltsSlider.value);
+          const N = Number(turnsSlider.value);
+          const strength = kClosed ? (V / 9) * (N / 50) * (hasCore ? 1 : 0.25) : 0;
+          const attractedCount = Math.round(strength * 14);
+
+          // Circuit wires to E and K
+          ctx.strokeStyle = kClosed ? '#d97706' : '#334155';
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.moveTo(250, 120); ctx.lineTo(140, 120); ctx.lineTo(140, 260); ctx.lineTo(620, 260); ctx.lineTo(620, 120); ctx.lineTo(510, 120);
+          ctx.stroke();
+
+          // Battery E
+          ctx.fillStyle = '#f8fafc'; ctx.fillRect(340, 244, 80, 32);
+          ctx.fillStyle = '#0f172a'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(`Nguồn E (${V.toFixed(1)}V)`, 380, 294);
+          ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(366, 242); ctx.lineTo(366, 278); ctx.stroke();
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(394, 248); ctx.lineTo(394, 272); ctx.stroke();
+
+          // Switch K
+          ctx.fillStyle = '#f8fafc'; ctx.fillRect(126, 170, 28, 46);
+          ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(140, 170);
+          if (kClosed) ctx.lineTo(140, 216); else ctx.lineTo(164, 182);
+          ctx.stroke();
+          ctx.fillStyle = '#0f172a'; ctx.fillText('Khoá K', 96, 195);
+
+          // Iron core B
+          if (hasCore) {
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillRect(235, 102, 290, 36);
+            ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
+            ctx.strokeRect(235, 102, 290, 36);
+            ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px sans-serif';
+            ctx.fillText('Thỏi sắt non B', 380, 82);
+          }
+
+          // Coil A loops
+          const loopCount = Math.round(N / 3);
+          const span = 240;
+          const step = span / loopCount;
+          ctx.strokeStyle = '#b45309';
+          ctx.lineWidth = 4;
+          for (let i = 0; i < loopCount; i++) {
+            const lx = 260 + i * step;
+            ctx.beginPath();
+            ctx.ellipse(lx, 120, 6, 24, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          ctx.fillStyle = '#92400e'; ctx.font = 'bold 13px sans-serif';
+          ctx.fillText(`Ống dây A (${N} vòng)`, 380, 62);
+
+          // Field lines glow when K closed
+          if (kClosed) {
+            ctx.strokeStyle = `rgba(2, 132, 199, ${0.25 + strength * 0.65})`;
+            ctx.lineWidth = 2;
+            [38, 72].forEach(amp => {
+              [-1, 1].forEach(s => {
+                ctx.beginPath();
+                ctx.moveTo(235, 120);
+                ctx.bezierCurveTo(220, 120 + s * amp, 540, 120 + s * amp, 525, 120);
+                ctx.stroke();
+              });
+            });
+          }
+
+          // 14 Paperclips / Nails
+          for (let i = 0; i < 14; i++) {
+            const isAttracted = i < attractedCount;
+            const nx = isAttracted ? (245 + (i % 2 === 0 ? 0 : 255) + (i % 5) * 4) : (260 + i * 18);
+            const ny = isAttracted ? (145 + Math.floor(i / 2) * 5) : 212;
+            ctx.fillStyle = isAttracted ? '#059669' : '#64748b';
+            ctx.fillRect(nx, ny, 14, 4);
+          }
+
+          readout.innerHTML = kClosed
+            ? `<strong>Khoá K ĐÓNG:</strong> Ống dây $A$ trở thành nam châm điện! Hút được <span class="mono-num" style="color:#059669;font-weight:700;">${attractedCount} / 14</span> đinh sắt. ${!hasCore ? '(Không có lõi sắt non $B$ nên lực từ yếu đi rõ rệt!)' : '(Lõi sắt non $B$ làm tăng mạnh từ trường!)'}`
+            : `<strong>Khoá K MỞ:</strong> Từ trường của nam châm điện <strong style="color:#dc2626;">biến mất</strong> $\\Rightarrow$ toàn bộ đinh sắt rơi xuống ngay lập tức.`;
+        } else {
+          // Crane animation
+          const targetX = craneAtTruck ? 550 : 200;
+          craneX += (targetX - craneX) * 0.08;
+          if (cranePow && Math.abs(craneX - scrapX) < 35) {
+            scrapX = craneX;
+            scrapY += (158 - scrapY) * 0.14;
+          } else if (!cranePow) {
+            const floorY = scrapX > 440 ? 238 : 265;
+            scrapY += (floorY - scrapY) * 0.15;
+          }
+
+          // Crane rail
+          ctx.fillStyle = '#475569'; ctx.fillRect(60, 28, 640, 14);
+          ctx.fillStyle = '#eab308'; ctx.fillRect(craneX - 28, 22, 56, 26);
+          ctx.strokeStyle = '#334155'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(craneX, 48); ctx.lineTo(craneX, 118); ctx.stroke();
+
+          // Electromagnet disc
+          ctx.fillStyle = cranePow ? '#dc2626' : '#64748b';
+          ctx.fillRect(craneX - 48, 118, 96, 24);
+          ctx.strokeStyle = '#0f172a'; ctx.strokeRect(craneX - 48, 118, 96, 24);
+          ctx.fillStyle = '#ffffff'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(cranePow ? 'ĐANG CÓ ĐIỆN' : 'NGẮT ĐIỆN', craneX, 134);
+
+          // Scrap pile on left & Truck bed on right
+          ctx.fillStyle = '#cbd5e1'; ctx.fillRect(90, 280, 220, 30);
+          ctx.fillStyle = '#475569'; ctx.font = '12px sans-serif'; ctx.fillText('Đống rác kim loại', 200, 300);
+
+          ctx.fillStyle = '#0284c7'; ctx.fillRect(450, 248, 200, 52);
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath(); ctx.arc(485, 304, 16, 0, Math.PI * 2); ctx.arc(615, 304, 16, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ffffff'; ctx.fillText('Thùng xe chở rác', 550, 278);
+
+          // Heavy steel plate (500 kg)
+          ctx.fillStyle = '#334155';
+          ctx.fillRect(scrapX - 42, scrapY, 84, 24);
+          ctx.strokeStyle = '#0f172a'; ctx.strokeRect(scrapX - 42, scrapY, 84, 24);
+          ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 11px sans-serif';
+          ctx.fillText('Tấm sắt 500 kg', scrapX, scrapY + 15);
+
+          readout.innerHTML = `<strong>Trả lời Câu hỏi khởi động (Trang 96):</strong> Nam châm ở cần cẩu dọn rác là <strong>nam châm điện</strong> (không phải nam châm vĩnh cửu) vì ta có thể <strong>bật dòng điện</strong> để hút tấm sắt nặng hàng trăm kilôgam và <strong>ngắt dòng điện</strong> để thả rơi rác xuống thùng xe dễ dàng!`;
+        }
+        requestAnimationFrame(tick);
+      }
+
+      container.querySelectorAll('.sim-seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          btn.parentElement.querySelectorAll('.sim-seg-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          tab = btn.dataset.val;
+          panelLab.style.display = tab === 'lab' ? 'flex' : 'none';
+          panelCrane.style.display = tab === 'crane' ? 'flex' : 'none';
+        });
+      });
+      kBtn.addEventListener('click', () => {
+        kClosed = !kClosed;
+        kBtn.textContent = kClosed ? '⚡ Khoá K: ĐANG ĐÓNG' : '⚡ Khoá K: ĐANG MỞ';
+        kBtn.className = kClosed ? 'btn btn-accent' : 'btn btn-primary';
+      });
+      coreBtn.addEventListener('click', () => {
+        hasCore = !hasCore;
+        coreBtn.textContent = hasCore ? '🔩 Lõi sắt non B: ĐANG LỒNG' : '⭕ Lõi sắt non B: RÚT RA';
+      });
+      cranePowBtn.addEventListener('click', () => {
+        cranePow = !cranePow;
+        cranePowBtn.textContent = cranePow ? '⚡ Đang BẬT điện (Hút rác)' : '⚪ Đang NGẮT điện (Thả rác)';
+        cranePowBtn.className = cranePow ? 'btn btn-accent' : 'btn btn-primary';
+      });
+      container.querySelector('[data-action="crane-move"]').addEventListener('click', () => {
+        craneAtTruck = !craneAtTruck;
+      });
+      container.querySelector('[data-action="crane-reset"]').addEventListener('click', () => {
+        cranePow = false; craneAtTruck = false; craneX = 200; scrapX = 200; scrapY = 250;
+        cranePowBtn.textContent = '⚡ Bật dòng điện vào nam châm';
+        cranePowBtn.className = 'btn btn-primary';
+      });
+      requestAnimationFrame(tick);
+    };
+
+    // SIM 20.2: Electric Bell (Hình 20.4, Trang 98) with exact SGK labels E, A, B, C, D
+    window.LESSON_SIMS['sim_20_2'] = function(container) {
+      container.innerHTML = `
+        <div class="sim-header">
+          <span class="sim-title">Mô phỏng Chuông điện (Hình 20.4, Trang 98)</span>
+          <span class="sim-subtitle">Quan sát chu trình đóng – ngắt tự động giữa nút bấm E, nam châm điện A, công tắc B, cần gõ C và chuông D</span>
+        </div>
+        <div class="sim-stage-wrap"><canvas class="sim-canvas" width="760" height="340"></canvas></div>
+        <div class="sim-controls">
+          <div class="sim-control-row">
+            <button class="btn btn-primary" data-action="ring">🔔 Nhấn giữ nút E (Chạy liên tục)</button>
+            <button class="btn btn-accent" data-action="step">⏭️ Chạy chậm từng bước (1 → 2 → 3)</button>
+            <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.86rem;font-weight:600;">
+              <input type="checkbox" data-role="sound"> Phát tiếng chuông nhẹ
+            </label>
+          </div>
+          <div class="sim-readout" data-role="readout"></div>
+        </div>
+      `;
+      const canvas = container.querySelector('canvas');
+      const ctx = canvas.getContext('2d');
+      const readout = container.querySelector('[data-role="readout"]');
+      const ringBtn = container.querySelector('[data-action="ring"]');
+      const soundCheck = container.querySelector('[data-role="sound"]');
+
+      let autoRing = false;
+      let phase = 0; // 0: idle, 1: E pressed -> A attracts C hitting D, 2: B opens -> A loses mag, 3: C springs back -> B closes
+      let stepTimer = 0;
+      let armAngle = 0; // 0 = touching B, 0.28 = hitting D
+      let audioCtx = null;
+
+      function playDing() {
+        if (!soundCheck.checked) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(1180, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.14);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(); osc.stop(audioCtx.currentTime + 0.15);
+        } catch (e) {}
+      }
+
+      function tick() {
+        if (autoRing) {
+          stepTimer++;
+          if (stepTimer % 16 === 0) {
+            phase = phase === 1 ? 2 : (phase === 2 ? 3 : 1);
+            if (phase === 1) playDing();
+          }
+        }
+        const targetArm = phase === 1 || phase === 2 ? 0.3 : 0;
+        armAngle += (targetArm - armAngle) * 0.28;
+
+        const currentFlowing = phase === 1 || phase === 3;
+        const contactClosed = armAngle < 0.12;
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Circuit wiring
+        ctx.strokeStyle = currentFlowing ? '#d97706' : '#475569';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        // Battery -> E -> A -> B
+        ctx.moveTo(140, 275); ctx.lineTo(140, 75); ctx.lineTo(290, 75);
+        ctx.moveTo(350, 75); ctx.lineTo(440, 75); ctx.lineTo(440, 145);
+        ctx.moveTo(440, 210); ctx.lineTo(440, 275); ctx.lineTo(140, 275);
+        ctx.stroke();
+
+        // Battery
+        ctx.fillStyle = '#f8fafc'; ctx.fillRect(120, 155, 40, 50);
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(124, 170); ctx.lineTo(156, 170); ctx.stroke();
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(132, 188); ctx.lineTo(148, 188); ctx.stroke();
+        ctx.fillStyle = '#475569'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('Nguồn điện', 82, 182);
+
+        // Push button E
+        ctx.fillStyle = '#f8fafc'; ctx.fillRect(285, 55, 70, 35);
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(290, 75);
+        ctx.lineTo(350, phase > 0 ? 75 : 58);
+        ctx.stroke();
+        ctx.fillStyle = '#dc2626'; ctx.fillRect(310, phase > 0 ? 64 : 48, 20, 8);
+        ctx.fillStyle = '#0f172a'; ctx.font = 'bold 13px sans-serif';
+        ctx.fillText('Nút bấm E', 320, 36);
+
+        // Electromagnet A
+        ctx.fillStyle = currentFlowing ? '#ef4444' : '#94a3b8';
+        ctx.fillRect(390, 128, 72, 82);
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+        ctx.strokeRect(390, 128, 72, 82);
+        ctx.strokeStyle = '#b45309'; ctx.lineWidth = 3;
+        for (let cy = 136; cy <= 202; cy += 12) {
+          ctx.beginPath(); ctx.moveTo(390, cy); ctx.lineTo(462, cy); ctx.stroke();
+        }
+        ctx.fillStyle = '#0f172a'; ctx.font = 'bold 13px sans-serif';
+        ctx.fillText('Nam châm điện A', 325, 170);
+
+        // Elastic Contact B (near bottom of C)
+        ctx.fillStyle = contactClosed ? '#059669' : '#dc2626';
+        ctx.beginPath(); ctx.arc(492, 232, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.fillText('Công tắc B', 492, 258);
+
+        // Hammer C pivoted at bottom (520, 260)
+        ctx.save();
+        ctx.translate(520, 260);
+        ctx.rotate(-armAngle);
+        ctx.strokeStyle = '#334155'; ctx.lineWidth = 7;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -170); ctx.stroke();
+        // Striker head
+        ctx.beginPath(); ctx.arc(0, -172, 10, 0, Math.PI * 2);
+        ctx.fillStyle = '#dc2626'; ctx.fill();
+        ctx.restore();
+        ctx.fillStyle = '#0f172a'; ctx.fillText('Cần gõ C', 560, 210);
+
+        // Bell D
+        ctx.beginPath();
+        ctx.arc(615, 115, 42, -Math.PI * 0.65, Math.PI * 0.65, false);
+        ctx.fillStyle = phase === 1 ? '#fde047' : '#fbbf24';
+        ctx.fill();
+        ctx.strokeStyle = '#b45309'; ctx.lineWidth = 3;
+        ctx.stroke();
+        if (phase === 1 && armAngle > 0.18) {
+          ctx.fillStyle = '#dc2626'; ctx.font = 'bold 15px sans-serif';
+          ctx.fillText('KENG!', 625, 62);
+        }
+        ctx.fillStyle = '#0f172a'; ctx.fillText('Quả chuông D', 630, 178);
+
+        if (phase === 0) {
+          readout.innerHTML = `<strong>Trạng thái nghỉ:</strong> Chưa ấn nút $E$ nên không có dòng điện qua nam châm điện $A$.`;
+        } else if (phase === 1) {
+          readout.innerHTML = `<strong>Bước 1:</strong> Ấn nút $E$ $\\Rightarrow$ dòng điện chạy vào nam châm điện $A$ $\\Rightarrow$ $A$ hút cần gõ chuông $C$ đập vào quả chuông $D$!`;
+        } else if (phase === 2) {
+          readout.innerHTML = `<strong>Bước 2:</strong> Khi cần $C$ bị hút lại, công tắc $B$ <strong>bị ngắt</strong> $\\Rightarrow$ nam châm $A$ mất dòng điện và mất từ tính, cần $C$ bật trở lại.`;
+        } else {
+          readout.innerHTML = `<strong>Bước 3:</strong> Cần $C$ trở lại vị trí cũ làm <strong>đóng công tắc $B$</strong> $\\Rightarrow$ dòng điện lại chạy vào $A$, quá trình lặp lại liên tục tạo tiếng kêu!`;
+        }
+        requestAnimationFrame(tick);
+      }
+
+      ringBtn.addEventListener('click', () => {
+        autoRing = !autoRing;
+        if (autoRing) {
+          phase = 1; playDing();
+          ringBtn.textContent = '⏹️ Thả nút bấm E (Dừng)';
+          ringBtn.className = 'btn btn-danger';
+        } else {
+          phase = 0;
+          ringBtn.textContent = '🔔 Nhấn giữ nút E (Chạy liên tục)';
+          ringBtn.className = 'btn btn-primary';
+        }
+      });
+      container.querySelector('[data-action="step"]').addEventListener('click', () => {
+        autoRing = false;
+        ringBtn.textContent = '🔔 Nhấn giữ nút E (Chạy liên tục)';
+        ringBtn.className = 'btn btn-primary';
+        phase = (phase % 3) + 1;
+        if (phase === 1) playDing();
+      });
+      requestAnimationFrame(tick);
+    };
+
+    // SIM QUIZ: Quick Interactive Assessment for Chapter VI
+    window.LESSON_SIMS['sim_quiz'] = function(container) {
+      const questions = [
+        {
+          q: '1. Khi đưa một thanh nam châm thẳng lại gần các vật sau, vật nào bị hút mạnh nhất ở hai đầu nam châm?',
+          opts: ['Đinh sắt và kẹp giấy thép', 'Dây đồng và thìa nhôm', 'Khúc gỗ và thước nhựa', 'Thanh thuỷ tinh'],
+          ans: 0,
+          exp: 'Nam châm có từ tính hút mạnh các vật làm bằng sắt và một số hợp kim của sắt (thép) ở hai đầu cực.'
+        },
+        {
+          q: '2. Phát biểu nào đúng khi nói về chiều đường sức từ ở bên ngoài một thanh nam châm?',
+          opts: ['Đi ra từ cực Nam, đi vào cực Bắc', 'Đi ra từ cực Bắc, đi vào cực Nam', 'Luôn hướng thẳng đứng từ trên xuống', 'Không có chiều xác định'],
+          ans: 1,
+          exp: 'Theo quy ước, ở bên ngoài thanh nam châm, đường sức từ có chiều đi ra từ cực Bắc (N) và đi vào cực Nam (S).'
+        },
+        {
+          q: '3. Trong thí nghiệm của nhà bác học Ơ-xtet (Oersted, 1820), khi đóng công tắc K cho dòng điện chạy qua dây dẫn AB đặt song song phía trên kim nam châm thì:',
+          opts: ['Kim nam châm đứng yên', 'Kim nam châm bị lệch khỏi hướng ban đầu', 'Kim nam châm quay tròn liên tục', 'Dây dẫn bị nam châm hút cong lại'],
+          ans: 1,
+          exp: 'Dòng điện chạy qua dây dẫn sinh ra từ trường tác dụng lực từ làm kim nam châm bị lệch khỏi hướng ban đầu.'
+        },
+        {
+          q: '4. Khi sử dụng la bàn, bước xoay vỏ la bàn sao cho vạch chữ N trùng khít với đầu kim màu đỏ nhằm mục đích gì?',
+          opts: ['Để tránh nhiễm từ cho kim', 'Để căn chuẩn hướng Bắc trên mặt chia độ trùng với hướng Bắc thực tế', 'Để làm kim dừng dao động nhanh hơn', 'Để tăng từ trường Trái Đất'],
+          ans: 1,
+          exp: 'Đầu kim màu đỏ luôn chỉ hướng Bắc; xoay vỏ la bàn để chữ N trùng đầu kim đỏ giúp ta đọc đúng góc lệch của các hướng trên mặt chia độ.'
+        },
+        {
+          q: '5. Vì sao nam châm của cần cẩu dọn rác kim loại phải là nam châm điện chứ không dùng nam châm vĩnh cửu?',
+          opts: ['Vì nam châm điện nhẹ hơn', 'Vì có thể bật dòng điện để hút rác sắt và ngắt dòng điện để thả rác xuống thùng xe', 'Vì nam châm vĩnh cửu không hút được sắt', 'Vì nam châm điện luôn có từ trường ngay cả khi không có điện'],
+          ans: 1,
+          exp: 'Từ trường của nam châm điện chỉ tồn tại khi có dòng điện chạy qua và thay đổi khi dòng điện thay đổi, giúp cần cẩu chủ động hút hoặc thả khối sắt nặng.'
+        }
+      ];
+
+      let html = `
+        <div class="sim-header">
+          <span class="sim-title">Kiểm tra nhanh kiến thức Chương VI: Từ</span>
+          <span class="sim-subtitle">Chọn đáp án đúng để xem giải thích chi tiết ngay lập tức</span>
+        </div>
+      `;
+      questions.forEach((item, qi) => {
+        html += `<div class="quiz-item" data-qi="${qi}">
+          <div class="quiz-q">${item.q}</div>
+          <div class="quiz-opts">
+            ${item.opts.map((opt, oi) => `<button class="quiz-opt-btn" data-oi="${oi}">${opt}</button>`).join('')}
+          </div>
+          <div class="quiz-feedback" style="display:none;"></div>
+        </div>`;
+      });
+      container.innerHTML = html;
+
+      container.querySelectorAll('.quiz-item').forEach(qEl => {
+        const qi = Number(qEl.dataset.qi);
+        const item = questions[qi];
+        const fb = qEl.querySelector('.quiz-feedback');
+        qEl.querySelectorAll('.quiz-opt-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const oi = Number(btn.dataset.oi);
+            qEl.querySelectorAll('.quiz-opt-btn').forEach(b => b.classList.remove('correct', 'wrong'));
+            if (oi === item.ans) {
+              btn.classList.add('correct');
+              fb.innerHTML = `✅ Chính xác! ${item.exp}`;
+              fb.style.color = '#15803d';
+            } else {
+              btn.classList.add('wrong');
+              qEl.querySelectorAll('.quiz-opt-btn')[item.ans].classList.add('correct');
+              fb.innerHTML = `❌ Chưa đúng. ${item.exp}`;
+              fb.style.color = '#b91c1c';
+            }
+            fb.style.display = 'block';
+          });
+        });
+      });
+    };
+  </script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const body = document.body;
+      let revealItems = [];
+      const modeToggle = document.getElementById('mode-toggle');
+      const captionToggle = document.getElementById('caption-toggle');
+      const muteToggle = document.getElementById('mute-toggle');
+      const speechSpeedSelect = document.getElementById('speech-speed');
+      const stepCounter = document.getElementById('step-counter');
+      const progressBar = document.getElementById('progress-bar');
+      const btnNext = document.getElementById('btn-next');
+      const btnPrev = document.getElementById('btn-prev');
+      const btnReset = document.getElementById('btn-reset');
+      const btnFontInc = document.getElementById('btn-font-inc');
+      const btnFontDec = document.getElementById('btn-font-dec');
+      const fontSizeLabel = document.getElementById('font-size-label');
+      const btnHud = document.getElementById('btn-hud');
+      const btnToc = document.getElementById('btn-toc');
+      const tocDrawer = document.getElementById('toc-drawer');
+      const tocList = document.getElementById('toc-list');
+      const selectionPopup = document.getElementById('selection-popup');
+
+      const popupGoogleImg = document.getElementById('popup-google-img');
+      const popupGif = document.getElementById('popup-gif');
+      const popupGoogleSearch = document.getElementById('popup-google-search');
+      const popupYoutube = document.getElementById('popup-youtube');
+      const popupUrlInput = document.getElementById('popup-url-input');
+
+      const btnSave = document.getElementById('btn-save');
+      const saveModal = document.getElementById('save-modal');
+      const btnCloseSave = document.getElementById('btn-close-save');
+      const btnConfirmSave = document.getElementById('btn-confirm-save');
+      const filenameInput = document.getElementById('filename-input');
+
+      const btnInfoModal = document.getElementById('btn-info-modal');
+      const infoModal = document.getElementById('info-modal');
+      const btnCloseInfo = document.getElementById('btn-close-info');
+
+      const btnShortcutsModal = document.getElementById('btn-shortcuts-modal');
+      const shortcutsModal = document.getElementById('shortcuts-modal');
+      const btnCloseShortcuts = document.getElementById('btn-close-shortcuts');
+
+      const lightbox = document.getElementById('lightbox');
+      const lightboxImg = document.getElementById('lightbox-img');
+      const lightboxCaption = document.getElementById('lightbox-caption');
+      const lightboxClose = document.getElementById('lightbox-close');
+      const lbPrev = document.getElementById('lb-prev');
+      const lbNext = document.getElementById('lb-next');
+
+      let currentIndex = 0;
+      let isShowAll = true; // Expanded by default so all GIFs, videos, and sims are immediately usable
+      let currentFontSize = 1.125;
+      const MIN_FONT = 0.95;
+      const MAX_FONT = 2.2;
+      let rawMarkdownStorage = '';
+      let selectedTextCache = '';
+      let selectedAnchorElement = null;
+      let currentImgIdx = 0;
+
+      function escapeHtmlAttr(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/"/g, '&quot;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      function createImageCardElement(rawLine, alt, url) {
+        const safeUrl = escapeHtmlAttr(url.trim());
+        const safeAlt = escapeHtmlAttr(alt);
+        const rawLineAttr = escapeHtmlAttr(rawLine);
+        const isGif = /\.gif(\?|$)/i.test(url);
+
+        const card = document.createElement('div');
+        card.className = 'img-card';
+        card.innerHTML = `
+          <span class="img-type-tag">${isGif ? '🎬 GIF Minh họa' : '🖼️ Hình ảnh thí nghiệm'}</span>
+          <button class="delete-img-btn" title="Xóa ảnh khỏi bài" data-raw-line="${rawLineAttr}">✕</button>
+          <img src="${safeUrl}" alt="${safeAlt}" referrerpolicy="no-referrer" loading="lazy"
+               onerror="window.handleMediaError(this, '${safeUrl}', '${safeAlt}')">
+          <div class="img-fallback-box">
+            <span style="font-size:1.5rem;">🖼️</span>
+            <span style="font-size:0.85rem;color:var(--text-muted);">${alt}</span>
+            <a href="${safeUrl}" target="_blank" rel="noopener noreferrer">Mở ảnh / GIF gốc ↗</a>
+          </div>
+          <div class="img-caption">${alt}</div>
+        `;
+        return card;
+      }
+
+      function createYoutubeCardHTML(videoId, title, caption) {
+        const id = videoId.trim();
+        const safeTitle = escapeHtmlAttr(title || 'Video bài giảng YouTube');
+        const safeCap = caption || '';
+        return `
+          <div class="video-card reveal-item">
+            <div class="video-header">
+              <span class="video-title">▶️ ${safeTitle}</span>
+              <a class="video-ext-link" href="https://www.youtube.com/watch?v=${encodeURIComponent(id)}" target="_blank" rel="noopener noreferrer">Mở trên YouTube ↗</a>
+            </div>
+            <div class="video-aspect">
+              <iframe src="https://www.youtube.com/embed/${encodeURIComponent(id)}?rel=0"
+                      title="${safeTitle}"
+                      loading="lazy"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowfullscreen></iframe>
+            </div>
+            ${safeCap ? `<div class="media-caption">${safeCap}</div>` : ''}
+          </div>
+        `;
+      }
+
+      function sanitizeMathContent(rawMath) {
+        return rawMath
+          .replace(/\\\\([()\[\],;:!])/g, '\\$1')
+          .replace(/\\\\([a-zA-Z]+)/g, '\\$1')
+          .replace(/\\_/g, '_')
+          .replace(/\\\*/g, '*');
+      }
+
+      function protectMathExpressions(text) {
+        const mathStore = [];
+        const addPlaceholder = (raw, isDisplay) => {
+          const id = `@@MATHTOKEN${mathStore.length}ENDMATH@@`;
+          mathStore.push({ id, content: sanitizeMathContent(raw), isDisplay });
+          return id;
+        };
+        text = text.replace(/\$\$([\s\S]*?)\$\$/g, (m) => addPlaceholder(m, true));
+        text = text.replace(/\\{1,2}\[([\s\S]*?)\\{1,2}\]/g, (m, inner) => addPlaceholder(`\\[${inner}\\]`, true));
+        text = text.replace(/\\{1,2}\(([\s\S]*?)\\{1,2}\)/g, (m, inner) => addPlaceholder(`\\(${inner}\\)`, false));
+        text = text.replace(/(?<!\\)\$([^\$\n]+?)(?<!\\)\$/g, (m, inner) => {
+          if (/^\s*\d+([.,]\d+)?\s*$/.test(inner)) return m;
+          return addPlaceholder(`$${inner}$`, false);
+        });
+        return { protectedText: text, mathStore };
+      }
+
+      function restoreMathExpressions(html, mathStore) {
+        for (let i = 0; i < mathStore.length; i++) {
+          html = html.split(mathStore[i].id).join(mathStore[i].content);
+        }
+        return html;
+      }
+
+      function parseInlineMarkdown(text) {
+        text = text.replace(/\\,/g, ' ').replace(/\\_/g, '_').replace(/\\\*/g, '*');
+        text = text.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+        text = text.replace(/(?<!\*)\*(?!\*)(.+?)(?<!\*)\*(?!\*)/g, '<em>$1</em>');
+        text = text.replace(/`([^`]+)`/g, '<code style="background:#f1f5f9;padding:2px 6px;border-radius:4px;font-family:monospace;">$1</code>');
+        return text;
+      }
+
+      function parseMarkdownToHTML(mdText) {
+        const { protectedText, mathStore } = protectMathExpressions(mdText);
+        const rawLines = protectedText.split('\n');
+        let html = '';
+        let inList = false, listType = null, inTable = false;
+        let currentSectionOpened = false, heroCardOpened = false, firstHeadingProcessed = false;
+        let pendingImages = [];
+
+        function flushImages() {
+          if (pendingImages.length === 0) return '';
+          let gridHtml = '<div class="img-grid reveal-item">';
+          pendingImages.forEach(img => {
+            gridHtml += createImageCardElement(img.rawLine, img.alt, img.url).outerHTML;
+          });
+          gridHtml += '</div>';
+          pendingImages = [];
+          return gridHtml;
+        }
+
+        function closeListIfNeeded(endIdx) {
+          if (inList) {
+            html = html.replace(/<(ul|ol) class="reveal-item" data-md-line="(\d+)">(?![\s\S]*<(ul|ol) class="reveal-item")/, `<$1 class="reveal-item" data-md-line="$2" data-md-line-end="${endIdx}">`);
+            html += `</${listType}>\n`;
+            inList = false; listType = null;
+          }
+        }
+
+        function closeTableIfNeeded(endIdx) {
+          if (inTable) {
+            html = html.replace(/<div class="table-container reveal-item" data-md-line="(\d+)">(?![\s\S]*<div class="table-container reveal-item")/, `<div class="table-container reveal-item" data-md-line="$1" data-md-line-end="${endIdx}">`);
+            html += `</tbody></table></div>\n`;
+            inTable = false;
+          }
+        }
+
+        for (let i = 0; i < rawLines.length; i++) {
+          const line = rawLines[i].trim();
+
+          const imgMatch = line.match(/^!?\[([^\]]+)\]\(([^)]+)\)$/);
+          if (imgMatch) {
+            closeListIfNeeded(i - 1);
+            closeTableIfNeeded(i - 1);
+            pendingImages.push({ alt: imgMatch[1], url: imgMatch[2], rawLine: line });
+            continue;
+          }
+
+          const ytMatch = line.match(/^\{\{YOUTUBE:([^|]+)\|([^|]*)\|?([^}]*)\}\}$/);
+          if (ytMatch) {
+            closeListIfNeeded(i - 1);
+            closeTableIfNeeded(i - 1);
+            html += flushImages();
+            html += createYoutubeCardHTML(ytMatch[1], ytMatch[2], ytMatch[3]);
+            continue;
+          }
+
+          const simMatch = line.match(/^\{\{SIM:([a-zA-Z0-9_]+)\}\}$/);
+          if (simMatch) {
+            closeListIfNeeded(i - 1);
+            closeTableIfNeeded(i - 1);
+            html += flushImages();
+            html += `<div class="sim-card reveal-item" data-sim-id="${simMatch[1]}"></div>\n`;
+            continue;
+          }
+
+          if (line.startsWith('|') && line.endsWith('|')) {
+            closeListIfNeeded(i - 1);
+            html += flushImages();
+            const cells = line.split('|').map(c => c.trim()).filter((_, idx, arr) => idx > 0 && idx < arr.length - 1);
+            if (cells.every(c => /^[:-]+$/.test(c))) continue;
+            if (!inTable) {
+              inTable = true;
+              html += `<div class="table-container reveal-item" data-md-line="${i}"><table><thead><tr>`;
+              cells.forEach(c => { html += `<th>${parseInlineMarkdown(c)}</th>`; });
+              html += '</tr></thead><tbody>';
+            } else {
+              html += `<tr class="reveal-item" data-md-line="${i}">`;
+              cells.forEach(c => { html += `<td>${parseInlineMarkdown(c)}</td>`; });
+              html += '</tr>';
+            }
+            continue;
+          } else {
+            closeTableIfNeeded(i - 1);
+          }
+
+          if (line.startsWith('# ') && !firstHeadingProcessed) {
+            firstHeadingProcessed = true;
+            heroCardOpened = true;
+            const title = parseInlineMarkdown(line.replace(/^#\s+/, ''));
+            html += `<div class="hero-card" id="sec-intro"><h1 class="reveal-item" data-md-line="${i}">${title}</h1>\n`;
+            continue;
+          }
+
+          if (heroCardOpened && !currentSectionOpened && !line.startsWith('## ') && !line.startsWith('### ') && !line.startsWith('---')) {
+            if (line !== '') {
+              if (!html.includes('hero-summary')) {
+                html += `<div class="hero-summary reveal-item" data-md-line="${i}">${parseInlineMarkdown(line)}</div>\n`;
+              } else {
+                html += `<div class="hero-meta-line reveal-item" data-md-line="${i}">${parseInlineMarkdown(line)}</div>\n`;
+              }
+            }
+            continue;
+          }
+
+          if (line === '---') {
+            closeListIfNeeded(i - 1);
+            html += flushImages();
+            if (heroCardOpened && !currentSectionOpened) {
+              html += '</div>\n';
+              heroCardOpened = false;
+            }
+            continue;
+          }
+
+          if (line.startsWith('## ')) {
+            closeListIfNeeded(i - 1);
+            html += flushImages();
+            if (heroCardOpened && !currentSectionOpened) { html += '</div>\n'; heroCardOpened = false; }
+            if (currentSectionOpened) html += '</section>\n';
+            const secTitle = parseInlineMarkdown(line.replace(/^##\s+/, ''));
+            html += `<section class="lesson-section"><h2 class="reveal-item" data-md-line="${i}">${secTitle}</h2>\n`;
+            currentSectionOpened = true;
+            continue;
+          }
+
+          if (line.startsWith('### ')) {
+            closeListIfNeeded(i - 1);
+            html += flushImages();
+            const h3Title = parseInlineMarkdown(line.replace(/^###\s+/, ''));
+            html += `<h3 class="reveal-item" data-md-line="${i}">${h3Title}</h3>\n`;
+            continue;
+          }
+
+          if (line.startsWith('#### ')) {
+            closeListIfNeeded(i - 1);
+            html += flushImages();
+            const h4Title = parseInlineMarkdown(line.replace(/^####\s+/, ''));
+            html += `<h4 class="reveal-item" data-md-line="${i}">${h4Title}</h4>\n`;
+            continue;
+          }
+
+          if (line.startsWith('> ')) {
+            closeListIfNeeded(i - 1);
+            html += flushImages();
+            html += `<blockquote class="callout-quote reveal-item" data-md-line="${i}">${parseInlineMarkdown(line.slice(2))}</blockquote>\n`;
+            continue;
+          }
+
+          if (/^[-*]\s+/.test(line)) {
+            html += flushImages();
+            if (!inList || listType !== 'ul') {
+              closeListIfNeeded(i - 1);
+              html += `<ul class="reveal-item" data-md-line="${i}">\n`;
+              inList = true; listType = 'ul';
+            }
+            html += `<li class="reveal-item" data-md-line="${i}">${parseInlineMarkdown(line.replace(/^[-*]\s+/, ''))}</li>\n`;
+            continue;
+          }
+
+          const olMatch = line.match(/^\d+\.\s+(.+)$/);
+          if (olMatch) {
+            html += flushImages();
+            if (!inList || listType !== 'ol') {
+              closeListIfNeeded(i - 1);
+              html += `<ol class="reveal-item" data-md-line="${i}">\n`;
+              inList = true; listType = 'ol';
+            }
+            html += `<li class="reveal-item" data-md-line="${i}">${parseInlineMarkdown(olMatch[1])}</li>\n`;
+            continue;
+          }
+
+          closeListIfNeeded(i - 1);
+          if (line === '') continue;
+
+          html += flushImages();
+          html += `<p class="reveal-item" data-md-line="${i}">${parseInlineMarkdown(line)}</p>\n`;
+        }
+
+        closeListIfNeeded(rawLines.length - 1);
+        closeTableIfNeeded(rawLines.length - 1);
+        html += flushImages();
+        if (heroCardOpened && !currentSectionOpened) html += '</div>\n';
+        if (currentSectionOpened) html += '</section>\n';
+
+        return restoreMathExpressions(html, mathStore);
+      }
+
+      function initSimulations() {
+        document.querySelectorAll('[data-sim-id]').forEach(el => {
+          const id = el.dataset.simId;
+          if (window.LESSON_SIMS && typeof window.LESSON_SIMS[id] === 'function') {
+            window.LESSON_SIMS[id](el);
+          }
+        });
+      }
+
+      function initTOC() {
+        tocList.innerHTML = '';
+        const headings = document.querySelectorAll('main h2, main h3, main h4');
+        headings.forEach((h, idx) => {
+          if (!h.id) h.id = 'heading-' + idx;
+          const li = document.createElement('li');
+          const a = document.createElement('a');
+          a.href = '#' + h.id;
+          a.textContent = h.textContent;
+          if (h.tagName === 'H3') { a.style.paddingLeft = '20px'; a.style.fontSize = '0.86rem'; }
+          else if (h.tagName === 'H4') { a.style.paddingLeft = '34px'; a.style.fontSize = '0.82rem'; a.style.color = 'var(--text-muted)'; }
+          a.addEventListener('click', (e) => {
+            e.preventDefault();
+            const targetIdx = revealItems.indexOf(h);
+            if (!isShowAll && targetIdx !== -1 && targetIdx > currentIndex) revealUpTo(targetIdx, false);
+            h.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            tocDrawer.classList.remove('open');
+          });
+          li.appendChild(a);
+          tocList.appendChild(li);
+        });
+      }
+
+      function updateUI() {
+        const total = revealItems.length;
+        revealItems.forEach((item, idx) => {
+          item.classList.remove('hidden-step', 'active-step');
+          if (!isShowAll) {
+            if (idx > currentIndex) item.classList.add('hidden-step');
+            else if (idx === currentIndex) item.classList.add('active-step');
+          }
+        });
+        if (isShowAll) {
+          stepCounter.textContent = `Tất cả (${total})`;
+          progressBar.style.width = '100%';
+        } else {
+          stepCounter.textContent = `${currentIndex + 1} / ${total}`;
+          progressBar.style.width = (total > 0 ? ((currentIndex + 1) / total) * 100 : 0) + '%';
+        }
+      }
+
+      function revealUpTo(index, shouldScroll = true) {
+        if (revealItems.length === 0) return;
+        currentIndex = Math.max(0, Math.min(revealItems.length - 1, index));
+        updateUI();
+        speakCurrentItem();
+        if (shouldScroll && !isShowAll) {
+          requestAnimationFrame(() => revealItems[currentIndex].scrollIntoView({ behavior: 'smooth', block: 'center' }));
+        }
+      }
+
+      function renderMarkdown(text) {
+        rawMarkdownStorage = text;
+        const mainContainer = document.getElementById('lesson-content');
+        mainContainer.innerHTML = parseMarkdownToHTML(text);
+        initSimulations();
+        revealItems = Array.from(document.querySelectorAll('.reveal-item'));
+        currentIndex = 0;
+        updateUI();
+        initTOC();
+        if (window.renderMathInElement) {
+          renderMathInElement(document.body, {
+            delimiters: [
+              {left: '$$', right: '$$', display: true},
+              {left: '\\[', right: '\\]', display: true},
+              {left: '$', right: '$', display: false},
+              {left: '\\(', right: '\\)', display: false}
+            ],
+            throwOnError: false
+          });
+        }
+      }
+
+      const embeddedScriptTag = document.getElementById('embedded-markdown-data');
+      renderMarkdown(embeddedScriptTag ? embeddedScriptTag.textContent.trim() : '');
+
+      // Controls & Speech
+      function stopSpeech() { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); }
+      function speakCurrentItem() {
+        if (!muteToggle.checked || !('speechSynthesis' in window)) return;
+        stopSpeech();
+        const el = revealItems[currentIndex];
+        if (!el) return;
+        const clone = el.cloneNode(true);
+        clone.querySelectorAll('.katex-mathml, .img-caption, .sim-controls').forEach(x => x.remove());
+        const text = clone.innerText.replace(/\s+/g, ' ').trim();
+        if (!text) return;
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'vi-VN';
+        u.rate = parseFloat(speechSpeedSelect.value) || 2.0;
+        window.speechSynthesis.speak(u);
+      }
+
+      modeToggle.addEventListener('change', (e) => {
+        isShowAll = e.target.checked;
+        if (isShowAll) { body.classList.remove('step-mode'); stopSpeech(); }
+        else { body.classList.add('step-mode'); speakCurrentItem(); }
+        updateUI();
+        if (!isShowAll && revealItems.length > 0) revealItems[currentIndex].scrollIntoView({ behavior: 'smooth', block: 'center' });
+        e.target.blur();
+      });
+
+      captionToggle.addEventListener('change', (e) => {
+        body.classList.toggle('hide-captions', !e.target.checked);
+        e.target.blur();
+      });
+
+      muteToggle.addEventListener('change', (e) => {
+        if (!e.target.checked) stopSpeech();
+        else speakCurrentItem();
+        e.target.blur();
+      });
+
+      speechSpeedSelect.addEventListener('change', () => { if (muteToggle.checked) speakCurrentItem(); });
+
+      btnNext.addEventListener('click', () => {
+        if (isShowAll) window.scrollBy({ top: window.innerHeight * 0.65, behavior: 'smooth' });
+        else if (currentIndex < revealItems.length - 1) revealUpTo(currentIndex + 1, true);
+      });
+      btnPrev.addEventListener('click', () => {
+        if (isShowAll) window.scrollBy({ top: -window.innerHeight * 0.65, behavior: 'smooth' });
+        else if (currentIndex > 0) revealUpTo(currentIndex - 1, true);
+      });
+      btnReset.addEventListener('click', () => {
+        stopSpeech();
+        if (isShowAll) window.scrollTo({ top: 0, behavior: 'smooth' });
+        else revealUpTo(0, true);
+      });
+
+      function setFontSize(size) {
+        currentFontSize = Math.min(MAX_FONT, Math.max(MIN_FONT, Number(size.toFixed(2))));
+        document.documentElement.style.setProperty('--base-font-size', currentFontSize + 'rem');
+        fontSizeLabel.textContent = currentFontSize.toFixed(2) + 'rem';
+      }
+      btnFontInc.addEventListener('click', () => setFontSize(currentFontSize + 0.08));
+      btnFontDec.addEventListener('click', () => setFontSize(currentFontSize - 0.08));
+      btnHud.addEventListener('click', () => body.classList.toggle('hud-hidden'));
+
+      btnToc.addEventListener('click', (e) => { e.stopPropagation(); tocDrawer.classList.toggle('open'); });
+      document.addEventListener('click', (e) => { if (!tocDrawer.contains(e.target) && e.target !== btnToc) tocDrawer.classList.remove('open'); });
+
+      // Lightbox
+      function getAllImages() { return Array.from(document.querySelectorAll('.img-card img')); }
+      function openLightbox(idx) {
+        const imgs = getAllImages();
+        if (imgs.length === 0) return;
+        currentImgIdx = (idx + imgs.length) % imgs.length;
+        lightboxImg.src = imgs[currentImgIdx].src;
+        lightboxCaption.textContent = imgs[currentImgIdx].alt || '';
+        lightbox.classList.add('open');
+      }
+      document.addEventListener('click', (e) => {
+        if (e.target.matches('.img-card img')) {
+          const idx = getAllImages().indexOf(e.target);
+          if (idx !== -1) openLightbox(idx);
+        }
+      });
+      lightboxClose.addEventListener('click', () => lightbox.classList.remove('open'));
+      lightbox.addEventListener('click', (e) => { if (e.target === lightbox) lightbox.classList.remove('open'); });
+      lbPrev.addEventListener('click', (e) => { e.stopPropagation(); openLightbox(currentImgIdx - 1); });
+      lbNext.addEventListener('click', (e) => { e.stopPropagation(); openLightbox(currentImgIdx + 1); });
+
+      // Delete image
+      document.addEventListener('click', (e) => {
+        if (e.target.matches('.delete-img-btn')) {
+          e.stopPropagation();
+          const rawLine = e.target.getAttribute('data-raw-line');
+          const card = e.target.closest('.img-card');
+          const grid = card ? card.closest('.img-grid') : null;
+          if (card) card.remove();
+          if (grid && grid.querySelectorAll('.img-card').length === 0) grid.remove();
+          if (rawLine) {
+            rawMarkdownStorage = rawMarkdownStorage.split('\n').filter(l => l.trim() !== rawLine.trim()).join('\n');
+          }
+          revealItems = Array.from(document.querySelectorAll('.reveal-item'));
+          updateUI();
+        }
+      });
+
+      // Selection popup (add custom image/GIF URL)
+      document.addEventListener('mouseup', (e) => {
+        if (selectionPopup.contains(e.target)) return;
+        const sel = window.getSelection();
+        const text = sel.toString().trim();
+        if (text.length > 0 && sel.rangeCount > 0) {
+          const range = sel.getRangeAt(0);
+          let el = range.commonAncestorContainer;
+          if (el.nodeType === Node.TEXT_NODE) el = el.parentElement;
+          const anchor = el ? el.closest('p, ul, ol, h2, h3, h4, blockquote') : null;
+          if (!anchor) return;
+          selectedTextCache = text;
+          selectedAnchorElement = anchor;
+          const rect = range.getBoundingClientRect();
+          selectionPopup.style.top = (window.scrollY + rect.top - 52) + 'px';
+          selectionPopup.style.left = Math.max(12, window.scrollX + rect.left) + 'px';
+          selectionPopup.classList.add('open');
+        } else {
+          selectionPopup.classList.remove('open');
+        }
+      });
+      popupGoogleImg.addEventListener('click', () => { if (selectedTextCache) window.open(`https://www.google.com/search?q=${encodeURIComponent(selectedTextCache)}&tbm=isch`, '_blank'); });
+      popupGif.addEventListener('click', () => { if (selectedTextCache) window.open(`https://www.google.com/search?q=${encodeURIComponent(selectedTextCache + ' gif')}&tbm=isch`, '_blank'); });
+      popupGoogleSearch.addEventListener('click', () => { if (selectedTextCache) window.open(`https://www.google.com/search?q=${encodeURIComponent(selectedTextCache)}`, '_blank'); });
+      popupYoutube.addEventListener('click', () => { if (selectedTextCache) window.open(`https://www.youtube.com/results?search_query=${encodeURIComponent(selectedTextCache)}`, '_blank'); });
+
+      function insertCustomUrl(url) {
+        const clean = url.trim();
+        if (!clean || !selectedAnchorElement) return;
+        const alt = selectedTextCache || 'Minh họa bổ sung';
+        const mdLine = `![${alt}](${clean})`;
+        const card = createImageCardElement(mdLine, alt, clean);
+        const next = selectedAnchorElement.nextElementSibling;
+        if (next && next.classList.contains('img-grid')) next.appendChild(card);
+        else {
+          const grid = document.createElement('div');
+          grid.className = 'img-grid reveal-item';
+          grid.appendChild(card);
+          selectedAnchorElement.parentNode.insertBefore(grid, selectedAnchorElement.nextSibling);
+        }
+        rawMarkdownStorage += '\n' + mdLine;
+        revealItems = Array.from(document.querySelectorAll('.reveal-item'));
+        updateUI();
+        selectionPopup.classList.remove('open');
+        popupUrlInput.value = '';
+      }
+      popupUrlInput.addEventListener('paste', (e) => {
+        const pasted = (e.clipboardData || window.clipboardData)?.getData('text');
+        if (pasted && pasted.trim()) { e.preventDefault(); insertCustomUrl(pasted); }
+      });
+      popupUrlInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); insertCustomUrl(popupUrlInput.value); } });
+
+      // Save as single HTML file
+      btnSave.addEventListener('click', () => { saveModal.classList.add('open'); filenameInput.focus(); });
+      btnCloseSave.addEventListener('click', () => saveModal.classList.remove('open'));
+      function executeSaveFile() {
+        let filename = filenameInput.value.trim() || 'Chuong_VI_Tu_KHTN_7_Day_Du.html';
+        if (!filename.endsWith('.html')) filename += '.html';
+        saveModal.classList.remove('open');
+        infoModal.classList.remove('open');
+        shortcutsModal.classList.remove('open');
+        tocDrawer.classList.remove('open');
+        selectionPopup.classList.remove('open');
+
+        const cloneDoc = document.documentElement.cloneNode(true);
+        const clonedMain = cloneDoc.querySelector('#lesson-content');
+        if (clonedMain) clonedMain.innerHTML = ''; // Will be cleanly hydrated on open with live simulations
+        const oldScript = cloneDoc.querySelector('#embedded-markdown-data');
+        if (oldScript) oldScript.textContent = '\n' + rawMarkdownStorage + '\n';
+
+        const fullHTML = '<!DOCTYPE html>\n' + cloneDoc.outerHTML;
+        const blob = new Blob([fullHTML], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+      btnConfirmSave.addEventListener('click', executeSaveFile);
+      filenameInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') executeSaveFile(); });
+
+      // Info & Shortcuts modals
+      btnInfoModal.addEventListener('click', () => infoModal.classList.add('open'));
+      btnCloseInfo.addEventListener('click', () => infoModal.classList.remove('open'));
+      btnShortcutsModal.addEventListener('click', () => shortcutsModal.classList.add('open'));
+      btnCloseShortcuts.addEventListener('click', () => shortcutsModal.classList.remove('open'));
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          lightbox.classList.remove('open');
+          saveModal.classList.remove('open');
+          infoModal.classList.remove('open');
+          shortcutsModal.classList.remove('open');
+          tocDrawer.classList.remove('open');
+          return;
+        }
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); btnNext.click(); }
+        else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); btnPrev.click(); }
+        else if (e.key === 'p' || e.key === 'P') { e.preventDefault(); speakCurrentItem(); }
+        else if (e.key === 'm' || e.key === 'M') { e.preventDefault(); muteToggle.checked = !muteToggle.checked; if (!muteToggle.checked) stopSpeech(); else speakCurrentItem(); }
+        else if (e.key === 'h' || e.key === 'H') { e.preventDefault(); body.classList.toggle('hud-hidden'); }
+        else if (e.key === '+' || e.key === '=') { e.preventDefault(); setFontSize(currentFontSize + 0.08); }
+        else if (e.key === '-' || e.key === '_') { e.preventDefault(); setFontSize(currentFontSize - 0.08); }
+      });
+    });
+  </script>
+
+  <script id="embedded-markdown-data" type="text/markdown">
+# Chương VI: Từ (Khoa học tự nhiên 7 – Kết nối tri thức với cuộc sống)
+
+Chương VI thuộc sách giáo khoa *Khoa học tự nhiên 7* (bộ sách Kết nối tri thức với cuộc sống, trang 86–98) trang bị cho học sinh những hiểu biết nền tảng về **từ tính và từ trường** thông qua ba bài học: **Bài 18. Nam châm**, **Bài 19. Từ trường**, và **Bài 20. Chế tạo nam châm điện đơn giản**. Mạch kiến thức đi từ các tính chất từ cơ bản của nam châm vĩnh cửu, mở rộng sang khái niệm từ trường, từ phổ, đường sức từ, từ trường Trái Đất và ứng dụng la bàn, rồi kết thúc bằng nguyên lí chế tạo và ứng dụng thực tiễn của nam châm điện.
+
+*(Lưu ý về nguồn tài liệu: Trong dữ liệu trích xuất từ sách giáo khoa, các trang 86, 88 và 97 không có mặt; phần trình bày dưới đây bám sát hoàn toàn nội dung các trang 87, 89, 90–96, 98 và bảng thuật ngữ trang 177, được bổ sung đầy đủ ảnh GIF động, video YouTube và mô phỏng tương tác cho từng mục, từng phần và từng ví dụ).*
+
+![Hoạt ảnh từ trường xung quanh nam châm vĩnh cửu quay (Wikimedia Commons)](https://upload.wikimedia.org/wikipedia/commons/8/85/Magnetic_field_of_a_rotating_permanent_magnet.gif)
+
+---
+
+## 1. Bài 18: Nam châm
+
+Bài 18 (trang 86–89) giúp học sinh tìm hiểu tính chất từ của nam châm, quy ước hai cực của nam châm và một số ứng dụng của nam châm trong đời sống, sản xuất. Theo bảng giải thích thuật ngữ cuối sách (Trang 177), **nam châm** là vật có từ tính (hút được các vật bằng sắt và một số hợp kim của sắt).
+
+{{YOUTUBE:T5dU40N_Fys|Bài 18: Nam châm – KHTN 7 Kết nối tri thức (VietJack)|Video bài giảng chi tiết về tính chất từ, hai cực Bắc – Nam và tương tác giữa hai nam châm.}}
+
+{{YOUTUBE:QGfRi83mToA|Bài 18: Nam châm – Thầy Nguyễn Chí Sơn (KHTN 7 Kết nối tri thức)|Video hướng dẫn thí nghiệm và trả lời các câu hỏi trong SGK Bài 18.}}
+
+### Thí nghiệm tìm hiểu tính chất từ của nam châm
+
+Trang 87 trình bày hai thí nghiệm thực hành để học sinh trực tiếp quan sát đặc tính hút vật liệu và khả năng định hướng không gian của nam châm:
+
+- **Thí nghiệm 1 (Hình 18.2):** Đưa thanh nam châm thẳng và nam châm hình chữ U lại gần các vật làm từ sắt, thép, đồng, nhôm, gỗ. Học sinh quan sát để trả lời hai câu hỏi: hai đầu nam châm hút vật liệu nào và không hút vật liệu nào; các vật liệu đặt ở hai đầu hay ở giữa của nam châm thì bị hút mạnh nhất.
+
+![Hoạt ảnh tác dụng từ của nam châm lên vật liệu sắt từ (Wikimedia Commons)](https://upload.wikimedia.org/wikipedia/commons/1/13/Effect_of_a_rotating_magnet_on_a_ferromagnetic_material.gif)
+![Hoạt ảnh sự hút và dẫn truyền từ trường qua vật liệu sắt từ (Wikimedia Commons)](https://upload.wikimedia.org/wikipedia/commons/e/e6/Permeabilite_magnetique.gif)
+
+{{SIM:sim_18_1}}
+
+- **Thí nghiệm 2 (Hình 18.3):** Đặt một kim nam châm nằm cân bằng trên một mũi nhọn (kim nam châm tự do) và quan sát hướng chỉ của hai đầu kim khi kim đã nằm cân bằng. Sau đó, đẩy nhẹ cho kim quay một góc nhỏ rồi buông tay và tiếp tục quan sát hướng chỉ của kim nam châm khi đã nằm cân bằng trở lại.
+
+![Hoạt ảnh kim nam châm tự do quay và ổn định hướng Bắc – Nam (Wikimedia Commons)](https://upload.wikimedia.org/wikipedia/commons/1/1c/Compass.gif)
+
+{{SIM:sim_18_2}}
+
+Từ hai thí nghiệm trên, học sinh trả lời ba câu hỏi củng cố (Trang 87): xác định mỗi đầu kim luôn chỉ hướng nào (hướng bắc hay hướng nam); rút ra các tính chất của nam châm; và dùng kim nam châm xác định các hướng nam, bắc, đông, tây trong phòng học. Các tính chất được rút ra từ các thí nghiệm này được gọi là **tính chất từ của nam châm**. Câu hỏi cuối trang 87 yêu cầu học sinh nêu cách xác định cực Bắc và cực Nam của một nam châm khi trên nam châm không đánh dấu cực.
+
+### Ứng dụng thực tế và tổng kết Bài 18
+
+Mục **Em có biết** (Trang 89) giới thiệu nhiều ứng dụng thiết thực của nam châm trong đời sống, sản xuất công nghiệp và khai thác khoáng sản:
+
+- Dùng nam châm loại bỏ những sản phẩm sắt bị lẫn trong thực phẩm như ngũ cốc, đường, bột,...
+- Trong bệnh viện, người ta dùng thiết bị có bộ phận là nam châm để lấy mạt sắt nhỏ li ti ra khỏi mắt bệnh nhân khi không thể dùng panh hoặc kìm.
+- Các kĩ sư dùng nam châm dạng thanh ghép lại trên cùng một vỉ để tạo hệ thống lọc sắt gọi là "lưới nam châm lọc sắt"; khi nguyên liệu chạy qua lưới, lực từ cực mạnh trên các thanh nam châm giữ các vật có tính chất từ lại, giúp dòng sản phẩm sạch hơn và bảo vệ hệ thống xử lí phía sau.
+
+{{SIM:sim_18_3}}
+
+Phần tổng kết **Em đã học** và **Em có thể** (Trang 89) hệ thống hoá toàn bộ kiến thức cốt lõi của Bài 18:
+
+- **Em đã học:** Nam châm là vật có từ tính (hút được các vật bằng sắt và một số hợp kim của sắt); vật liệu bị nam châm hút là vật liệu có tính chất từ. Thanh nam châm treo vào sợi dây mảnh hoặc kim nam châm đặt cân bằng trên mũi nhọn luôn chỉ hướng Bắc – Nam: cực hướng về phía bắc địa lí gọi là cực Bắc (sơn màu đỏ, ghi chữ **N** – *North*), cực hướng về phía nam địa lí gọi là cực Nam (sơn màu xanh, ghi chữ **S** – *South*). Khi đặt hai nam châm gần nhau, hai từ cực khác tên hút nhau, hai từ cực cùng tên đẩy nhau. Kim nam châm (nam châm thử) đặt gần nam châm sẽ chịu tác dụng của nam châm làm cho kim nằm theo một hướng xác định.
+- **Em có thể:** Giải thích được việc dùng khối nam châm có kích thước lớn, sức hút mạnh để dọn rác sắt vụn dưới lòng sông, lòng kênh.
+
+---
+
+## 2. Bài 19: Từ trường
+
+Bài 19 (trang 90–95) giới thiệu khái niệm **từ trường**, cách quan sát từ trường thông qua **từ phổ** và **đường sức từ**, đặc điểm **từ trường Trái Đất** cùng cấu tạo, cách sử dụng **la bàn**.
+
+{{YOUTUBE:HnfipLwYg_s|Bài 19: Từ trường – KHTN 7 Kết nối tri thức (VietJack)|Video bài giảng đầy đủ kiến thức về từ trường, từ phổ, đường sức từ, từ trường Trái Đất và la bàn.}}
+
+### Mục tiêu và câu hỏi khởi động
+
+Theo mục tiêu bài học (Trang 90), học sinh cần nêu được vùng không gian bao quanh một nam châm (hoặc dây dẫn mang dòng điện), mà vật liệu có tính chất từ đặt trong nó chịu tác dụng lực từ, được gọi là từ trường; nêu được khái niệm từ phổ và tạo được từ phổ bằng mạt sắt và nam châm; nêu được khái niệm đường sức từ và vẽ được đường sức từ quanh một nam châm; dựa vào ảnh hoặc hình vẽ khẳng định được Trái Đất có từ trường; nêu được cực Bắc địa từ và cực Bắc địa lí không trùng nhau; và sử dụng la bàn để tìm hướng địa lí.
+
+> **Câu hỏi khởi động (Trang 90):** Đặt kim nam châm tự do, xa nam châm hoặc vật liệu có tính chất từ khác, kim nam châm luôn nằm cân bằng theo hướng Bắc – Nam. Vì sao? Đặt kim nam châm tại các vị trí khác nhau xung quanh một nam châm thẳng như hình trên, kim nam châm nằm theo các hướng khác nhau. Vì sao?
+
+### I. Từ trường
+
+Nam châm hút được các vật liệu có tính chất từ như sắt, cobalt, nickel,... Lực tác dụng của nam châm lên các vật liệu có từ tính và các nam châm khác gọi là **lực từ**. Để vật liệu có tính chất từ ở mọi vị trí xung quanh nam châm đều bị nam châm hút, người ta nói xung quanh nam châm có **từ trường**.
+
+Từ trường không chỉ tồn tại trong không gian bao quanh một nam châm mà còn tồn tại trong không gian bao quanh dây dẫn mang dòng điện. Năm $1820$, nhà bác học người Áo Ơ-xtet (Osterd) làm thí nghiệm chứng tỏ xung quanh dòng điện có từ trường (Hình 19.1, Trang 90–91): bố trí dây dẫn $AB$ song song với kim nam châm khi công tắc $K$ mở và kim nam châm đứng yên; khi đóng mạch điện, kim nam châm lệch khỏi vị trí ban đầu, chứng tỏ kim nam châm đã chịu tác dụng của lực từ và vùng không gian quanh dây dẫn mang dòng điện có từ trường. Câu hỏi trang 91 yêu cầu học sinh nêu cách phát hiện sự tồn tại của từ trường.
+
+![Hoạt ảnh thí nghiệm Ơ-xtet: dòng điện làm lệch kim nam châm (Wikimedia Commons)](https://upload.wikimedia.org/wikipedia/commons/3/37/AnimacioOerstedBucle.gif)
+![Sơ đồ thí nghiệm Ơ-xtet 1820 (Wikimedia Commons)](https://upload.wikimedia.org/wikipedia/commons/1/13/Oersted_experiment.png)
+
+{{YOUTUBE:mxAuHF39sPQ|Hoạt ảnh 3D Thí nghiệm Oersted – Từ trường quanh dây dẫn mang dòng điện|Mô phỏng 3D trực quan cách kim la bàn lệch khi có dòng điện chạy qua dây dẫn và khi đảo chiều dòng điện.}}
+
+{{SIM:sim_19_1}}
+
+### II. Từ phổ
+
+Để quan sát trực quan từ trường xung quanh nam châm, học sinh thực hiện thí nghiệm rắc mạt sắt (Hình 19.2, Trang 91): đặt một tấm nhựa trong, mỏng lên một thanh nam châm, rắc đều một lớp mạt sắt lên tấm nhựa rồi gõ nhẹ tấm nhựa. Qua việc trả lời hai câu hỏi hướng dẫn về hình dạng sắp xếp và vùng dày – thưa của các đường mạt sắt, bài học rút ra kết luận:
+
+- Hình ảnh các đường mạt sắt xung quanh nam châm tạo ra bởi thí nghiệm trên gọi là **từ phổ**.
+- Từ phổ cho ta hình ảnh trực quan về từ trường: vùng nào các đường mạt sắt sắp xếp dày thì từ trường ở đó **mạnh**, vùng nào các đường mạt sắt sắp xếp thưa thì từ trường ở đó **yếu**.
+
+![Ảnh thực tế từ phổ mạt sắt quanh thanh nam châm thẳng (Wikimedia Commons)](https://upload.wikimedia.org/wikipedia/commons/a/a2/Metal_shavings_around_bar_magnet_%28close-up%29.jpg)
+![Ảnh thực tế từ phổ mạt sắt quanh nam châm hình chữ U (Wikimedia Commons)](https://upload.wikimedia.org/wikipedia/commons/a/a8/Horseshoe_magnet_metal_shavings_%28top%29.jpg)
+
+{{SIM:sim_19_2}}
+
+### III. Đường sức từ
+
+Thông qua hai hoạt động thực hành (Trang 91–92), học sinh xây dựng khái niệm và quy ước chiều của đường sức từ:
+
+1. **Vẽ đường sức từ (Hình 19.3):** Dùng bút tô dọc theo các đường mạt sắt nối từ cực nọ sang cực kia của nam châm trên tấm nhựa, ta được các đường gọi là **đường sức từ**.
+2. **Xác định chiều đường sức từ:** Đặt một kim nam châm nhỏ trên một đường sức từ và di chuyển kim nam châm dọc theo đường sức từ đó, đánh dấu mũi tên tại mỗi vị trí đặt kim theo chiều từ cực Nam đến cực Bắc của kim. **Quy ước chiều đường sức từ** là chiều đi từ cực Nam đến cực Bắc xuyên dọc kim nam châm đặt cân bằng trên đường sức từ đó.
+
+Từ thí nghiệm rút ra hai kết luận quan trọng (Hình 19.4, Trang 92):
+
+- Kim nam châm đặt trong từ trường thì định hướng theo đường sức của từ trường.
+- Ở bên ngoài thanh nam châm, đường sức từ có chiều **đi ra từ cực Bắc, đi vào cực Nam**.
+
+Hai câu hỏi vận dụng cuối mục III (Trang 92) yêu cầu xác định chiều đường sức từ của một nam châm thẳng trong Hình 19.5, đồng thời dựa vào hình ảnh từ phổ của nam châm hình chữ U (Hình 19.6) để vẽ đường sức từ và nhận xét về các đường sức từ của nam châm chữ U.
+
+![Hoạt ảnh đường sức từ lưỡng cực nam châm (Wikimedia Commons)](https://upload.wikimedia.org/wikipedia/commons/a/aa/VFPt_dipole_animation.gif)
+![Hoạt ảnh chiều đường sức từ đi ra cực Bắc và đi vào cực Nam (Wikimedia Commons)](https://upload.wikimedia.org/wikipedia/commons/3/3b/VFPt_dipole_animation_magnetic.gif)
+![Các kim nam châm nhỏ định hướng dọc theo đường sức từ (Wikimedia Commons)](https://upload.wikimedia.org/wikipedia/commons/2/23/Bar_magnet_on_compass_board_with_field_lines.png)
+
+{{SIM:sim_19_3}}
+
+### IV. Từ trường Trái Đất
+
+Trái Đất là một nam châm khổng lồ (Hình 19.7, Trang 93). Ở bên ngoài Trái Đất, đường sức từ trường Trái Đất có chiều đi từ Nam bán cầu đến Bắc bán cầu. Vì vậy, về mặt vật lí, từ cực nằm ở Nam bán cầu phải gọi là cực Bắc địa từ còn từ cực nằm ở Bắc bán cầu phải gọi là cực Nam địa từ. Tuy nhiên, ngay từ đầu người ta đã gọi nhầm từ cực ở Bắc bán cầu là cực Bắc địa từ và từ cực ở Nam bán cầu là cực Nam địa từ; ngày nay ta vẫn dùng cách gọi tên này theo thói quen. Cần lưu ý: **Cực Bắc địa từ không trùng với cực Bắc địa lí**. Câu hỏi trang 93 yêu cầu nêu cách chứng tỏ xung quanh Trái Đất có từ trường.
+
+![Hoạt ảnh từ trường Trái Đất bảo vệ hành tinh trong không gian (ESA / Wikimedia Commons)](https://upload.wikimedia.org/wikipedia/commons/c/c8/Earth%27s_magnetic_shield_reacts_to_a_coronal_mass_ejection_ESA509871.gif)
+![Hoạt ảnh sự dịch chuyển của cực Bắc địa từ không trùng cực Bắc địa lí (Wikimedia Commons)](https://upload.wikimedia.org/wikipedia/commons/2/25/Magnetic_Poles_Movement.gif)
+![Hoạt ảnh hướng kim nam châm trên bề mặt Trái Đất trong từ trường địa cầu (Wikimedia Commons)](https://upload.wikimedia.org/wikipedia/commons/4/4f/Geomagnetic_field_needles_2010.gif)
+
+{{SIM:sim_19_4}}
+
+### V. La bàn
+
+#### 1. Cấu tạo la bàn
+
+**La bàn** là dụng cụ dùng để xác định phương hướng (Hình 19.8, Trang 93; Trang 177). Một la bàn thường gồm các bộ phận:
+
+- **Kim la bàn (1):** Kim nam châm đặt lên trên trụ xoay, thiết kế dạng hình lá dẹt, mỏng, nhẹ, một đầu sơn đỏ để chỉ hướng bắc và đầu còn lại sơn xanh (hoặc trắng) để chỉ hướng nam.
+- **Vỏ la bàn (2) và mặt chia độ (3):** Vỏ kim loại thường bằng nhôm hoặc nhựa có gắn cố định một mặt chia độ.
+- **Mặt kính:** Giúp bảo vệ kim nam châm.
+
+Bảng 19.1 hệ thống hoá tám kí hiệu hướng chuẩn trên mặt chia độ của la bàn:
+
+| Kí hiệu | Hướng | Kí hiệu | Hướng |
+| :--- | :--- | :--- | :--- |
+| **N** | Bắc | **S** | Nam |
+| **NE** | Đông bắc | **SW** | Tây nam |
+| **E** | Đông | **W** | Tây |
+| **SE** | Đông nam | **NW** | Tây bắc |
+
+#### 2. Cách sử dụng la bàn và hoạt động chế tạo la bàn đơn giản
+
+Quy trình sử dụng la bàn xác định hướng địa lí (Trang 94, Hình 19.9) gồm ba bước:
+
+1. Đặt la bàn cách xa nam châm và các vật liệu có tính chất từ để tránh tác động của các vật này lên kim la bàn.
+2. Giữ la bàn trong lòng bàn tay hoặc đặt trên một mặt bàn sao cho la bàn nằm ngang trước mặt; xoay vỏ của la bàn sao cho đầu kim màu đỏ chỉ hướng bắc trùng khít với vạch ghi chữ **N** trên la bàn.
+3. Đọc giá trị của góc tạo bởi hướng cần xác định (hướng trước mặt) so với hướng bắc trên mặt chia độ của la bàn (ví dụ ở Hình 19.9 đọc được con số $20^\circ$, xác định hướng lệch so với hướng Bắc $20^\circ$ về phía đông bắc).
+
+![Hoạt ảnh sử dụng la bàn ngắm và đọc góc phương vị (Wikimedia Commons)](https://upload.wikimedia.org/wikipedia/commons/a/a8/Compass_shooting_azimuth.gif)
+![Hoạt ảnh hoạt động của la bàn từ (Wikimedia Commons)](https://upload.wikimedia.org/wikipedia/commons/e/e8/Aircraft_Magnetic_Compass.gif)
+
+{{SIM:sim_19_5}}
+
+Hoạt động thực hành trang 94 (Hình 19.10) hướng dẫn **chế tạo chiếc la bàn đơn giản** với dụng cụ gồm một nam châm mạnh, hai chiếc kim khâu (hoặc hai đinh ghim) bằng thép, một miếng xốp mỏng và một cốc nhựa hoặc cốc giấy đựng nước: xát nhẹ đầu kim khoảng $30$ lần vào một cực của nam châm, xát nhẹ đầu lỗ kim vào cực kia của nam châm, kiểm tra bằng cách cho hút chiếc kim chưa cọ xát, sau đó thả miếng xốp vào cốc nước và đặt chiếc kim lên mặt xốp thì chiếc kim sẽ chỉ hướng Bắc – Nam.
+
+{{SIM:sim_19_6}}
+
+### Mở rộng và tổng kết Bài 19
+
+Mục **Em có biết** (Trang 95) giới thiệu ảnh hưởng của từ trường Trái Đất đến đời sống sinh vật: cá hồi sinh ra ở vùng nước ngọt, ra biển sinh sống rồi quay lại đúng nơi sinh ra; chim di trú (chim nhạn biển) sống ở Bắc Băng Dương (gần Bắc cực) vào mùa hè Bắc bán cầu và bay sang Nam Băng Dương (gần Nam cực) vào mùa đông mà không bị lạc đường. Người ta cho rằng cơ thể cá hồi và chim di trú có những bộ phận giúp định hướng trong từ trường Trái Đất, tuy nhiên đến nay vẫn chưa đủ cơ sở khoa học chứng minh cho giả thuyết đó.
+
+Phần **Em đã học** và **Em có thể** (Trang 95) tổng kết sáu kiến thức trọng tâm (từ trường quanh nam châm và dòng điện, dùng kim nam châm thử nhận biết từ trường, khái niệm từ phổ, quy ước chiều đường sức từ, Trái Đất là nam châm khổng lồ có hai cực từ không trùng hai cực địa lí, cách sử dụng la bàn) cùng ba kĩ năng thực hành (tạo từ phổ, dùng kim nam châm thử phát hiện từ trường và chiều đường sức từ, dùng la bàn xác định phương hướng).
+
+---
+
+## 3. Bài 20: Chế tạo nam châm điện đơn giản
+
+Bài 20 (trang 96–98) trình bày cấu tạo của nam châm điện, nguyên lí hoạt động của chuông điện và cách thay đổi từ trường của nam châm điện bằng dòng điện.
+
+{{YOUTUBE:BIYjhNoQmqs|Bài 20: Chế tạo nam châm điện đơn giản – KHTN 7 Kết nối tri thức (VietJack)|Video hướng dẫn chế tạo nam châm điện và giải thích cách thay đổi từ trường bằng dòng điện.}}
+
+{{YOUTUBE:ZTJ3w_PB5ss|Nam châm điện – Khoa học tự nhiên lớp 7 (OLM.VN)|Video trực quan về cấu tạo, nguyên lí hoạt động và ứng dụng thực tế của nam châm điện.}}
+
+### Mục tiêu và câu hỏi khởi động
+
+Mục tiêu của bài là giúp học sinh chế tạo được nam châm điện đơn giản và làm thay đổi được từ trường của nó bằng thay đổi dòng điện.
+
+> **Câu hỏi khởi động (Trang 96):** Hình trên là nam châm của cần cẩu dọn rác kim loại. Nhờ nam châm này cần cẩu có thể lấy rác kim loại là hợp kim của sắt ở đống rác và di chuyển đến các thùng xe chở rác rồi thả xuống. Nhiều khi rác là những tấm kim loại lớn, nặng hàng trăm kilôgam. Nam châm ở cần cẩu có phải là loại nam châm vĩnh cửu mà ta đã học không? Tại sao?
+
+### I. Nam châm điện
+
+Các thí nghiệm cho thấy dòng điện chạy trong dây dẫn thẳng hay trong cuộn dây đều sinh ra từ trường, và người ta ứng dụng tính chất này để chế tạo **nam châm điện**. Cấu tạo của một nam châm điện đơn giản (Hình 20.1, Trang 96) gồm:
+
+- **$A$:** ống dây dẫn.
+- **$B$:** thỏi sắt non được lồng vào trong lòng ống dây.
+- **Nguồn điện $E$ và khoá $K$:** hai đầu cuộn dây nối với hai cực nguồn điện $E$ thông qua khoá $K$.
+
+Khi đóng khoá $K$ cho dòng điện chạy vào ống dây, ống dây trở thành một nam châm điện. Câu hỏi trang 96 yêu cầu học sinh nêu cách nhận biết ống dây đã trở thành nam châm điện.
+
+![Hoạt ảnh nam châm điện hút và thả kẹp giấy khi bật/tắt dòng điện (Wikimedia Commons)](https://upload.wikimedia.org/wikipedia/commons/3/3c/Electromagnet.gif)
+![Hoạt ảnh cấu tạo nam châm điện đơn giản: dây dẫn quấn quanh lõi sắt (Wikimedia Commons)](https://upload.wikimedia.org/wikipedia/commons/4/41/Simple_electromagnet2.gif)
+![Hoạt ảnh từ trường sinh ra xung quanh ống dây mang dòng điện (Wikimedia Commons)](https://upload.wikimedia.org/wikipedia/commons/a/ad/VFPt_solenoid-field-animation.gif)
+
+{{SIM:sim_20_1}}
+
+### II. Ứng dụng chuông điện và tổng kết Bài 20
+
+*(Lưu ý: Trang 97 không có mặt trong dữ liệu trích xuất).* Trên trang 98, mục **2. Chuông điện** (Hình 20.4) mô tả cấu tạo và cơ chế hoạt động của chuông điện gồm nút bấm chuông (công tắc điện) $E$, nam châm điện $A$, cần gõ chuông $C$, quả chuông $D$ và công tắc bằng kim loại đàn hồi $B$:
+
+1. Khi ấn nút $E$, dòng điện chạy vào nam châm điện $A$, nam châm hút cần gõ chuông $C$ đập vào quả chuông $D$.
+2. Khi cần $C$ bị hút lại, công tắc $B$ bị ngắt nên nam châm $A$ không còn dòng điện, mất từ tính và không hút cần $C$ nữa; cần $C$ trở lại vị trí cũ và đóng công tắc $B$.
+3. Khi công tắc $B$ đóng, dòng điện lại chạy vào nam châm $A$, quá trình lặp lại liên tục làm cần $C$ gõ vào quả chuông $D$ tạo ra tiếng kêu.
+
+![Hoạt ảnh nguyên lí hoạt động đóng – ngắt liên tục của chuông điện (Wikimedia Commons)](https://upload.wikimedia.org/wikipedia/commons/9/95/Electric_Bell_animation.gif)
+
+{{YOUTUBE:QSWvekUUV3w|Hoạt ảnh 3D: Nguyên lí hoạt động của Chuông điện|Video 3D minh họa từng bước chu trình đóng ngắt mạch điện giúp cần gõ chuông đập liên tiếp vào quả chuông.}}
+
+{{SIM:sim_20_2}}
+
+Phần tổng kết **Em đã học** và **Em có thể** (Trang 98) đúc kết các nội dung cốt lõi của Bài 20:
+
+- **Em đã học:** Cấu tạo nam châm điện bao gồm ống dây dẫn, một thỏi sắt non lồng trong lòng ống dây, hai đầu ống dây nối với hai cực nguồn điện; lõi sắt non trong ống dây có tác dụng làm tăng từ trường của nam châm điện. Từ trường của nam châm điện chỉ tồn tại trong thời gian dòng điện chạy trong ống dây; dòng điện thay đổi thì từ trường của nam châm điện thay đổi.
+- **Em có thể:** Tạo được một nam châm điện bằng những vật liệu thông dụng; trình bày được một số ứng dụng của nam châm điện trong đời sống, chẳng hạn giải thích vì sao nam châm của cần cẩu dọn rác là nam châm điện.
+
+---
+
+## 4. Tổng hợp kiến thức và thuật ngữ trọng tâm Chương VI
+
+Bảng dưới đây hệ thống hoá các thuật ngữ và khái niệm chính thức thuộc Chương VI dựa theo nội dung chương (trang 86–98) và bảng giải thích thuật ngữ cuối sách (trang 177).
+
+| Thuật ngữ / Khái niệm | Định nghĩa chính thức | Trang |
+| :--- | :--- | :--- |
+| **Nam châm** | Là vật có từ tính (hút được các vật bằng sắt và một số hợp kim của sắt). | 86, 89, 177 |
+| **Từ trường** | Vùng không gian bao quanh một nam châm hoặc dây dẫn mang dòng điện mà vật liệu có tính chất từ đặt trong nó chịu tác dụng lực từ. | 90, 95 |
+| **Từ phổ** | Hình ảnh các đường mạt sắt xung quanh nam châm cho hình ảnh trực quan về từ trường. | 91, 95 |
+| **Đường sức từ** | Các đường nối từ cực nọ sang cực kia của nam châm; ở ngoài thanh nam châm có chiều đi ra từ cực Bắc, đi vào cực Nam. | 91, 92, 95 |
+| **La bàn** | Là dụng cụ dùng để xác định phương hướng, có bộ phận chính là một kim nam châm tự do chỉ hướng Bắc – Nam. | 93, 177 |
+| **Nam châm điện** | Gồm ống dây dẫn, thỏi sắt non lồng trong lòng ống dây và nguồn điện; từ trường chỉ tồn tại khi có dòng điện chạy qua và thay đổi khi dòng điện thay đổi. | 96, 98 |
+
+{{SIM:sim_quiz}}
+</script>
+
+
+</body></html>
