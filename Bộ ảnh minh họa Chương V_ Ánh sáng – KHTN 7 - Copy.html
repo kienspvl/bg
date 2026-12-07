@@ -1,0 +1,3097 @@
+<!DOCTYPE html>
+<html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson Viewer</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer="" src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {
+      delimiters: [
+        {left: '$$', right: '$$', display: true},
+        {left: '\\[', right: '\\]', display: true},
+        {left: '$', right: '$', display: false},
+        {left: '\\(', right: '\\)', display: false}
+      ],
+      throwOnError: false
+    });"></script>
+  <style>
+    :root {
+      --base-font-size: 1.25rem;
+      --bg-color: #f4f7fb;
+      --card-bg: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --primary-light: #e0f2fe;
+      --accent: #0d9488;
+      --accent-light: #ccfbf1;
+      --border-color: #cbd5e1;
+      --highlight-bg: #fef9c3;
+      --highlight-border: #eab308;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      font-size: var(--base-font-size);
+      line-height: 1.65;
+      padding-bottom: 120px;
+      transition: background-color 0.3s ease;
+    }
+
+    body.hide-captions .img-caption {
+      display: none !important;
+    }
+
+    /* Hide Import button & modal in Save As exported files */
+    body.is-saved-file #btn-import-modal,
+    body.is-saved-file #import-modal {
+      display: none !important;
+    }
+
+    /* Navigation & Control Bar - Optimized for space */
+    #control-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-color);
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 1000;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+
+    body.hud-hidden #control-bar,
+    body.hud-hidden #bottom-nav,
+    body.hud-hidden #toc-drawer {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-20px);
+    }
+
+    body.hud-hidden #bottom-nav {
+      transform: translateY(20px);
+    }
+
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .header-author-info {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--primary-dark);
+      background: var(--primary-light);
+      border: 1px solid #bae6fd;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      user-select: text;
+    }
+
+    .btn {
+      background: #f1f5f9;
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+
+    .btn:hover {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      color: #ffffff;
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-accent:hover {
+      background: #0f766e;
+      color: #ffffff;
+    }
+
+    .btn-info {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      padding: 0;
+      justify-content: center;
+      font-weight: bold;
+    }
+
+    .btn-info:hover {
+      background: #0f766e;
+      color: #ffffff;
+    }
+
+    .btn-copy-prompt {
+      background: #10b981;
+      border-color: #10b981;
+      color: #ffffff;
+    }
+
+    .btn-copy-prompt:hover {
+      background: #059669;
+      color: #ffffff;
+    }
+
+    /* Speed Select Dropdown */
+    .speed-select {
+      background: #f1f5f9;
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 5px 8px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .speed-select:hover {
+      border-color: var(--primary);
+    }
+
+    /* Toggle Switch */
+    .switch-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 4px 8px;
+      border-radius: 20px;
+      border: 1px solid var(--border-color);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 34px;
+      height: 18px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #cbd5e1;
+      transition: .3s;
+      border-radius: 20px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 12px;
+      width: 12px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .3s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background-color: var(--accent);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(16px);
+    }
+
+    /* Progress Bar */
+    #progress-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: transparent;
+      z-index: 1001;
+    }
+
+    #progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1080px;
+      margin: 80px auto 40px;
+      padding: 0 24px;
+      font-size: var(--base-font-size);
+    }
+
+    .hero-card {
+      background: linear-gradient(135deg, #0369a1 0%, #0d9488 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 36px 40px;
+      margin-bottom: 32px;
+      box-shadow: 0 10px 25px rgba(2, 132, 199, 0.2);
+    }
+
+    .hero-card h1 {
+      font-size: 1.8em;
+      line-height: 1.3;
+      margin-bottom: 10px;
+      letter-spacing: 0.5px;
+    }
+
+    .hero-card .subtitle {
+      font-size: 1.35em;
+      font-weight: 700;
+      color: #fef08a;
+      margin-bottom: 16px;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .badge {
+      background: rgba(255, 255, 255, 0.18);
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 0.9em;
+      backdrop-filter: blur(4px);
+    }
+
+    section.lesson-section {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 32px 36px;
+      margin-bottom: 32px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+      border: 1px solid #e2e8f0;
+    }
+
+    h2 {
+      font-size: 1.45em;
+      color: var(--primary-dark);
+      border-bottom: 3px solid var(--primary-light);
+      padding-bottom: 10px;
+      margin-bottom: 22px;
+    }
+
+    h3 {
+      font-size: 1.22em;
+      color: var(--accent);
+      margin-top: 26px;
+      margin-bottom: 14px;
+    }
+
+    h4 {
+      font-size: 1.08em;
+      color: #0369a1;
+      margin-top: 18px;
+      margin-bottom: 10px;
+      padding-left: 10px;
+      border-left: 3px solid var(--accent);
+      font-weight: 700;
+    }
+
+    p {
+      margin-bottom: 14px;
+    }
+
+    ul, ol {
+      margin-left: 28px;
+      margin-bottom: 18px;
+    }
+
+    li {
+      margin-bottom: 10px;
+    }
+
+    /* Table Styling */
+    .table-container {
+      width: 100%;
+      overflow-x: auto;
+      margin: 20px 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #ffffff;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+      font-size: var(--base-font-size);
+    }
+
+    th, td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-color);
+      text-align: left;
+    }
+
+    th {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-weight: 700;
+    }
+
+    tr:hover {
+      background: #f8fafc;
+    }
+
+    .callout {
+      background: var(--primary-light);
+      border-left: 5px solid var(--primary);
+      padding: 16px 20px;
+      border-radius: 0 12px 12px 0;
+      margin: 18px 0;
+    }
+
+    .callout-warn {
+      background: var(--highlight-bg);
+      border-left: 5px solid var(--highlight-border);
+      padding: 16px 20px;
+      border-radius: 0 12px 12px 0;
+      margin: 18px 0;
+    }
+
+    .formula-box {
+      background: #f8fafc;
+      border: 2px solid var(--primary);
+      border-radius: 12px;
+      padding: 18px 24px;
+      margin: 20px auto;
+      text-align: center;
+      font-size: 1.25em;
+      font-weight: 600;
+      color: var(--primary-dark);
+      max-width: 720px;
+      overflow-x: auto;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.08);
+    }
+
+    /* KaTeX overflow safeguard */
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 4px 0;
+    }
+
+    /* Image Gallery Grid */
+    .img-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin: 20px 0;
+    }
+
+    .img-card {
+      position: relative;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .img-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 18px rgba(0,0,0,0.1);
+    }
+
+    /* Delete Image Button (X icon on hover) */
+    .delete-img-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(239, 68, 68, 0.85);
+      color: #ffffff;
+      border: none;
+      border-radius: 50%;
+      width: 26px;
+      height: 26px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      transition: background 0.15s ease;
+    }
+
+    .delete-img-btn:hover {
+      background: #dc2626;
+    }
+
+    .img-card:hover .delete-img-btn {
+      display: flex;
+    }
+
+    .img-card img {
+      max-width: 100%;
+      max-height: 240px;
+      object-fit: contain;
+      border-radius: 8px;
+      cursor: zoom-in;
+    }
+
+    /* External Source Link Card (for ?utm_source=chatgpt.com links) */
+    .img-card.external-source-card {
+      background: linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 100%);
+      border: 1.5px dashed var(--primary);
+      cursor: pointer;
+      padding: 18px 14px;
+      text-align: center;
+      min-height: 160px;
+    }
+
+    .img-card.external-source-card:hover {
+      background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 100%);
+      border-style: solid;
+    }
+
+    .external-source-link {
+      text-decoration: none;
+      color: var(--primary-dark);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      height: 100%;
+    }
+
+    .external-source-icon {
+      font-size: 2rem;
+      line-height: 1;
+    }
+
+    .external-source-badge {
+      display: inline-block;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.78em;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.25);
+    }
+
+    .external-source-domain {
+      font-size: 0.78em;
+      color: var(--text-muted);
+      word-break: break-all;
+      max-width: 100%;
+    }
+
+    .img-caption {
+      font-size: 0.85em;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 8px;
+      font-style: italic;
+    }
+
+    /* Step-by-Step Reveal Mechanics */
+    .reveal-item {
+      transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+                  background-color 0.6s ease;
+    }
+
+    body.step-mode .reveal-item.hidden-step {
+      opacity: 0;
+      transform: translateY(18px);
+      pointer-events: none;
+      height: 0;
+      overflow: hidden;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: none !important;
+    }
+
+    body.step-mode .reveal-item.active-step {
+      border-radius: 8px;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.25);
+      background-color: rgba(224, 242, 254, 0.35);
+    }
+
+    /* Bottom Floating Navigation (Glassmorphic) */
+    #bottom-nav {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--text-main);
+      padding: 8px 16px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 1000;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-color);
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+
+    #bottom-nav button {
+      background: #f1f5f9;
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    #bottom-nav button:hover {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    #step-counter {
+      font-size: 0.9rem;
+      font-weight: 600;
+      min-width: 80px;
+      text-align: center;
+      color: var(--primary-dark);
+    }
+
+    /* TOC Drawer */
+    #toc-drawer {
+      position: fixed;
+      top: 60px;
+      left: 16px;
+      width: 320px;
+      max-height: calc(100vh - 140px);
+      overflow-y: auto;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+      z-index: 999;
+      display: none;
+    }
+
+    #toc-drawer.open {
+      display: block;
+    }
+
+    #toc-drawer h4 {
+      font-size: 1rem;
+      margin-top: 0;
+      margin-bottom: 10px;
+      padding-left: 0;
+      border-left: none;
+      color: var(--primary-dark);
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 6px;
+    }
+
+    #toc-list {
+      list-style: none;
+      margin: 0;
+    }
+
+    #toc-list li {
+      margin-bottom: 6px;
+    }
+
+    #toc-list a {
+      text-decoration: none;
+      color: var(--text-main);
+      font-size: 0.92rem;
+      display: block;
+      padding: 6px 10px;
+      border-radius: 6px;
+      transition: background 0.15s;
+    }
+
+    #toc-list a:hover {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+
+    /* Selection Popup Menu */
+    #selection-popup {
+      position: absolute;
+      display: none;
+      background: var(--card-bg);
+      color: var(--text-main);
+      padding: 6px 10px;
+      border-radius: 8px;
+      z-index: 4000;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+      align-items: center;
+      gap: 6px;
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-color);
+      flex-wrap: wrap;
+    }
+
+    #selection-popup.open {
+      display: flex;
+    }
+
+    .popup-btn {
+      background: #f1f5f9;
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+      white-space: nowrap;
+    }
+
+    .popup-btn:hover {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    /* Lightbox Modal */
+    #lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.94);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      padding: 24px;
+    }
+
+    #lightbox.open {
+      display: flex;
+    }
+
+    #lightbox img {
+      max-width: 92vw;
+      max-height: 82vh;
+      object-fit: contain;
+      border-radius: 10px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+      transition: transform 0.2s ease;
+    }
+
+    #lightbox-caption {
+      color: #f1f5f9;
+      margin-top: 14px;
+      font-size: 1.05rem;
+      text-align: center;
+      max-width: 800px;
+    }
+
+    #lightbox-close {
+      position: absolute;
+      top: 20px;
+      right: 28px;
+      background: rgba(255,255,255,0.15);
+      color: #ffffff;
+      border: none;
+      font-size: 1.8rem;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #lightbox-close:hover {
+      background: #ef4444;
+    }
+
+    .lightbox-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(255,255,255,0.15);
+      color: #ffffff;
+      border: none;
+      font-size: 1.8rem;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+
+    .lightbox-nav:hover {
+      background: var(--primary);
+    }
+
+    #lb-prev { left: 24px; }
+    #lb-next { right: 24px; }
+
+    /* Modals - Theme-compatible styling */
+    .custom-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 3000;
+      padding: 20px;
+      font-size: 1rem !important;
+    }
+
+    .custom-modal.open {
+      display: flex;
+    }
+
+    .modal-content {
+      background: var(--card-bg);
+      color: var(--text-main);
+      width: 100%;
+      max-width: 650px;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+      border: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-height: 90vh;
+      overflow-y: auto;
+      font-size: 1rem !important;
+    }
+
+    .modal-content h3 {
+      color: var(--primary-dark);
+      margin: 0;
+      font-size: 1.25rem !important;
+    }
+
+    .modal-content textarea,
+    .modal-content input,
+    .modal-content p,
+    .modal-content label,
+    .modal-content span,
+    .modal-content button {
+      font-size: 1rem !important;
+    }
+
+    .modal-content textarea {
+      width: 100%;
+      height: 200px;
+      padding: 12px;
+      background: var(--bg-color);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      font-family: monospace;
+      resize: vertical;
+    }
+
+    .modal-content input[type="text"],
+    .modal-content input[type="number"] {
+      background: var(--bg-color);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+    }
+
+    .modal-buttons {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .prompt-generator-box {
+      background: var(--bg-color);
+      border: 1px solid var(--border-color);
+      padding: 14px;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .form-row input[type="text"] {
+      flex: 1;
+      padding: 8px 12px;
+      border-radius: 6px;
+    }
+
+    .form-row input[type="number"] {
+      width: 90px;
+      padding: 8px 12px;
+      border-radius: 6px;
+    }
+
+    .info-box {
+      background: var(--bg-color);
+      border: 1px solid var(--border-color);
+      padding: 16px;
+      border-radius: 10px;
+      line-height: 1.6;
+    }
+
+    /* Shortcut list table inside modal */
+    .shortcut-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+    }
+    .shortcut-table th, .shortcut-table td {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 0.95rem;
+    }
+    .shortcut-table th {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+
+    kbd {
+      background: #e2e8f0;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: monospace;
+      font-weight: 700;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+    }
+
+    @media (max-width: 768px) {
+      section.lesson-section { padding: 20px; }
+      .hero-card { padding: 24px; }
+      .header-author-info { display: none; }
+    }
+  </style>
+</head>
+<body class="is-saved-file">
+
+  <!-- Progress Bar -->
+  <div id="progress-container"><div id="progress-bar" style="width: 100%;"></div></div>
+
+  <!-- Top Control Bar (Optimized & Minimized) -->
+  <header id="control-bar">
+    <div class="nav-group">
+      <button class="btn" id="btn-toc" title="Mục lục">☰</button>
+      
+      <button class="btn" id="btn-save" title="Save as">💾 Save</button>
+      <button class="btn btn-info" id="btn-info-modal" title="Thông tin tác giả (Key I)">ℹ</button>
+      <button class="btn" id="btn-shortcuts-modal" title="Phím tắt (Key G)">⌨️ Phím tắt</button>
+      <span class="header-author-info">🌸 はな One Day</span>
+    </div>
+
+    <div class="nav-group">
+      <div class="switch-wrapper" title="Mở rộng toàn bộ nội dung (Expand) / Từng bước">
+        <span>Expand</span>
+        <label class="switch">
+          <input type="checkbox" id="mode-toggle">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="switch-wrapper" title="Ẩn/Hiện Caption ảnh">
+        <span>Caption</span>
+        <label class="switch">
+          <input type="checkbox" id="caption-toggle" checked="">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <button class="btn" id="btn-font-dec" title="Giảm cỡ chữ (Key -)">A-</button>
+      <span id="font-size-label" style="font-size: 0.85rem; font-weight: 700; min-width: 48px; text-align: center;">1.25rem</span>
+      <button class="btn" id="btn-font-inc" title="Tăng cỡ chữ (Key +)">A+</button>
+
+      <!-- Speech Speed Dropdown (Default 2x) -->
+      <select id="speech-speed" class="speed-select" title="Tốc độ đọc">
+        <option value="1">1x</option>
+        <option value="1.25">1.25x</option>
+        <option value="1.5">1.5x</option>
+        <option value="1.75">1.75x</option>
+        <option value="2" selected="">2x</option>
+        <option value="2.5">2.5x</option>
+        <option value="3">3x</option>
+        <option value="4">4x</option>
+      </select>
+
+      <div class="switch-wrapper" title="Bật/Tắt tiếng (Key M)">
+        <span>🔇</span>
+        <label class="switch">
+          <input type="checkbox" id="mute-toggle">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <button class="btn" id="btn-hud" title="Ẩn/Hiện thanh điều khiển (Key H)">👁️</button>
+    </div>
+  </header>
+
+  <!-- Table of Contents Drawer -->
+  <nav id="toc-drawer" class="">
+    <h4>Mục lục bài học</h4>
+    <ul id="toc-list"><li><a href="#heading-0">I. Thí nghiệm và mô hình</a></li><li><a href="#heading-1" style="padding-left: 22px; font-size: 0.88rem;">1. Pin quang điện tạo ra điện năng</a></li><li><a href="#heading-2" style="padding-left: 22px; font-size: 0.88rem;">2. Ba loại chùm sáng</a></li><li><a href="#heading-3" style="padding-left: 22px; font-size: 0.88rem;">3. Tạo tia sáng bằng bìa khoét lỗ và đèn pin</a></li><li><a href="#heading-4" style="padding-left: 22px; font-size: 0.88rem;">4. Vùng tối và vùng nửa tối</a></li><li><a href="#heading-5" style="padding-left: 22px; font-size: 0.88rem;">5. Bóng của vật dưới ánh nắng</a></li><li><a href="#heading-6" style="padding-left: 22px; font-size: 0.88rem;">6. Định luật phản xạ ánh sáng</a></li><li><a href="#heading-7" style="padding-left: 22px; font-size: 0.88rem;">7. Tính chất ảnh của gương phẳng bằng hai ngọn nến</a></li><li><a href="#heading-8" style="padding-left: 22px; font-size: 0.88rem;">8. Chữ viết ngược ECNALUBMA và TÌM</a></li><li><a href="#heading-9">II. Hiện tượng ánh sáng trong đời sống</a></li><li><a href="#heading-10" style="padding-left: 22px; font-size: 0.88rem;">9. Vai trò của ánh sáng đối với sinh vật</a></li><li><a href="#heading-11" style="padding-left: 22px; font-size: 0.88rem;">10. Chai nước nóng lên dưới ánh nắng</a></li><li><a href="#heading-12" style="padding-left: 22px; font-size: 0.88rem;">11. Trò chơi tạo hình bóng bằng bàn tay</a></li><li><a href="#heading-13" style="padding-left: 22px; font-size: 0.88rem;">12. Hiện tượng nhật thực</a></li><li><a href="#heading-14" style="padding-left: 22px; font-size: 0.88rem;">13. Phản xạ ánh sáng trên mặt hồ phẳng và gợn sóng</a></li><li><a href="#heading-15" style="padding-left: 22px; font-size: 0.88rem;">14. Soi gương và khoảng cách vật – ảnh</a></li><li><a href="#heading-16" style="padding-left: 22px; font-size: 0.88rem;">15. Tính đối xứng trong tự nhiên</a></li><li><a href="#heading-17">III. Ứng dụng của ánh sáng</a></li><li><a href="#heading-18" style="padding-left: 22px; font-size: 0.88rem;">16. Bình nước nóng năng lượng mặt trời</a></li><li><a href="#heading-19" style="padding-left: 22px; font-size: 0.88rem;">17. Bút laser và đèn pin</a></li><li><a href="#heading-20" style="padding-left: 22px; font-size: 0.88rem;">18. Gương điều hướng ánh sáng và ứng dụng của gương</a></li><li><a href="#heading-21" style="padding-left: 22px; font-size: 0.88rem;">19. Chữ ngược trên xe cứu thương</a></li><li><a href="#heading-22" style="padding-left: 22px; font-size: 0.88rem;">20. Gương trong tiệm tóc, trang điểm và thời trang</a></li><li><a href="#heading-23" style="padding-left: 22px; font-size: 0.88rem;">21. Kính tiềm vọng</a></li></ul>
+  </nav>
+
+  <!-- Selection Popup Menu -->
+  <div id="selection-popup" class="" style="top: 60px; left: 456.328px;">
+    <button class="popup-btn" id="popup-google-img">🖼️ Google Img</button>
+    <button class="popup-btn" id="popup-gif">🎬 GIF</button>
+    <button class="popup-btn" id="popup-google-search">🔍 Tìm kiếm</button>
+    <button class="popup-btn" id="popup-youtube">▶️ YouTube</button>
+    <div style="display: flex; align-items: center; gap: 4px; margin-left: 2px; border-left: 1px solid var(--border-color); padding-left: 6px;">
+      <input type="text" id="popup-url-input" placeholder="Dán URL ảnh (Ctrl+V)..." style="padding: 4px 8px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 0.85rem; width: 175px; background: var(--bg-color); color: var(--text-main);">
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main id="lesson-content">
+              <div class="hero-card" id="sec-intro">
+                <h1 class="reveal-item" data-md-line="0">Bộ ảnh minh họa Chương V: Ánh sáng – KHTN 7. Mỗi chủ đề có 3 ảnh riêng biệt, trình bày theo lưới 3 cột, không gom vào carousel.</h1>
+            </div>
+
+              <section class="lesson-section">
+                <h2 class="reveal-item" data-md-line="2" id="heading-0"><strong>I. Thí nghiệm và mô hình</strong></h2>
+            <h3 class="reveal-item" data-md-line="4" id="heading-1"><strong>1. Pin quang điện tạo ra điện năng</strong></h3>
+<div class="img-grid reveal-item"><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[태양광발전원리실험KIT - 진흥과학주식회사](https://images.openai.com/static-rsc-4/oDOuCNmJH5aKDlDLjHHgNjBHmjTPekGGGZjs9agftb1r1xOQNwI61uRkZEv3dGfqz14ZF1KVHeWbjgn05GIpn3LdT789kcp4IUUjSf9P3aWt-dDRmNrwWfaYS3UQCjNGFZOsJwOxplA05dUobjR_JSRqA6V-czP0qsnL4EKTWQs?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/oDOuCNmJH5aKDlDLjHHgNjBHmjTPekGGGZjs9agftb1r1xOQNwI61uRkZEv3dGfqz14ZF1KVHeWbjgn05GIpn3LdT789kcp4IUUjSf9P3aWt-dDRmNrwWfaYS3UQCjNGFZOsJwOxplA05dUobjR_JSRqA6V-czP0qsnL4EKTWQs?purpose=inline" alt="태양광발전원리실험KIT - 진흥과학주식회사">
+            <div class="img-caption">태양광발전원리실험KIT - 진흥과학주식회사</div>
+          </div><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[Lý thuyết - Bài 15 Năng lượng ánh sáng Tia sáng, vùng tối - Khoa học tự nhiên 7](https://images.openai.com/static-rsc-4/4aMKPfQhpNktpCb_3mKJePuFfmbcBillkTXfI80z0L18LTzoR2zqWb-G2NdLQB20wG4PgmFVp_h0vTzXIs1c-5b5I_PDrK8gO0_QYbNXq1SBcc-rgrE_POqBrNZvqvRXQH2AODm2Akk-pBeB-Psx5zI6ObbsIiH7Q8P1K-6Jr44?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/4aMKPfQhpNktpCb_3mKJePuFfmbcBillkTXfI80z0L18LTzoR2zqWb-G2NdLQB20wG4PgmFVp_h0vTzXIs1c-5b5I_PDrK8gO0_QYbNXq1SBcc-rgrE_POqBrNZvqvRXQH2AODm2Akk-pBeB-Psx5zI6ObbsIiH7Q8P1K-6Jr44?purpose=inline" alt="Lý thuyết - Bài 15 Năng lượng ánh sáng Tia sáng, vùng tối - Khoa học tự nhiên 7">
+            <div class="img-caption">Lý thuyết - Bài 15 Năng lượng ánh sáng Tia sáng, vùng tối - Khoa học tự nhiên 7</div>
+          </div><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[태양광 발전 원리 실험 KIT - 신세기사이언스](https://images.openai.com/static-rsc-4/rXwlB6BuaVuVTEgGNWYhoDhJR4w7Ns_7asIzdrHyj6JOj1tEetZhTefcLD7U1oQ-uHqJaeAJGtgfZ1-nhps97vn-4D6hnNx-vUxHTQB3Zp64ZxjCZuaQBhYRZ4JYyqODru0gZ13C2KrYCs6PulRuyh1TZb9bS9pWVRZLHfITPBE?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/rXwlB6BuaVuVTEgGNWYhoDhJR4w7Ns_7asIzdrHyj6JOj1tEetZhTefcLD7U1oQ-uHqJaeAJGtgfZ1-nhps97vn-4D6hnNx-vUxHTQB3Zp64ZxjCZuaQBhYRZ4JYyqODru0gZ13C2KrYCs6PulRuyh1TZb9bS9pWVRZLHfITPBE?purpose=inline" alt="태양광 발전 원리 실험 KIT - 신세기사이언스">
+            <div class="img-caption">태양광 발전 원리 실험 KIT - 신세기사이언스</div>
+          </div></div><h3 class="reveal-item" data-md-line="12" id="heading-2"><strong>2. Ba loại chùm sáng</strong></h3>
+<div class="img-grid reveal-item"><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[Valguse sirgjooneline levimine – Opiq](https://images.openai.com/static-rsc-4/NvoycBOMG_-1bHjAopLtp_kM7d85u2Nnzik00hFarbOertCxwnjt5X5JN2p7WsCH6PB7HMCHHHP0V6N_fxEq7tKoP88szq7hMStkDFAnZBsOdUK-sIRQQNEiNDxepXNH0XeywpVA17lj-0zuE3Qvy34UoVSpBPpIt1z4tjeKHjQ?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/NvoycBOMG_-1bHjAopLtp_kM7d85u2Nnzik00hFarbOertCxwnjt5X5JN2p7WsCH6PB7HMCHHHP0V6N_fxEq7tKoP88szq7hMStkDFAnZBsOdUK-sIRQQNEiNDxepXNH0XeywpVA17lj-0zuE3Qvy34UoVSpBPpIt1z4tjeKHjQ?purpose=inline" alt="Valguse sirgjooneline levimine – Opiq">
+            <div class="img-caption">Valguse sirgjooneline levimine – Opiq</div>
+          </div><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[Đặc điểm, cách nhận biết thấu kính hội tụ | Hoclagioi.vn](https://images.openai.com/static-rsc-4/ABTKDXoEUT-ujS8G3VK-cbfwYI8SeQwOmUsiNq4xsEaKEe1qtR7CUFVFFzErf-vLkvkwmaw1NbblTNmHCFZAChKFBhTpkeLhLSrcLTfKRO1wT58T63mVTzD2T7y71bxU8zNx-IlxGZW4eDQz3ZUP88A2WaX95FKNF48DVy13u8Q?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/ABTKDXoEUT-ujS8G3VK-cbfwYI8SeQwOmUsiNq4xsEaKEe1qtR7CUFVFFzErf-vLkvkwmaw1NbblTNmHCFZAChKFBhTpkeLhLSrcLTfKRO1wT58T63mVTzD2T7y71bxU8zNx-IlxGZW4eDQz3ZUP88A2WaX95FKNF48DVy13u8Q?purpose=inline" alt="Đặc điểm, cách nhận biết thấu kính hội tụ | Hoclagioi.vn">
+            <div class="img-caption">Đặc điểm, cách nhận biết thấu kính hội tụ | Hoclagioi.vn</div>
+          </div><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[A drop of water behaves like a lens class 12 physics CBSE](https://images.openai.com/static-rsc-4/qivsKEAoQgSpuCVk-cIqcRJY3q2xThbwxbYCqIzRoTV02kZJpJJUaHZZc_JbohzBJzHbMbyCuZPETgPgeEuhrfyaTwPFfv5C37RTQTIWT50urfvAbj6vWpIjrNKRUr5xUuwF50lIZUA7adn-X0r_DSDafv_-c8IykJEyq0kAqMI?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/qivsKEAoQgSpuCVk-cIqcRJY3q2xThbwxbYCqIzRoTV02kZJpJJUaHZZc_JbohzBJzHbMbyCuZPETgPgeEuhrfyaTwPFfv5C37RTQTIWT50urfvAbj6vWpIjrNKRUr5xUuwF50lIZUA7adn-X0r_DSDafv_-c8IykJEyq0kAqMI?purpose=inline" alt="A drop of water behaves like a lens class 12 physics CBSE">
+            <div class="img-caption">A drop of water behaves like a lens class 12 physics CBSE</div>
+          </div></div><h3 class="reveal-item" data-md-line="20" id="heading-3"><strong>3. Tạo tia sáng bằng bìa khoét lỗ và đèn pin</strong></h3>
+<div class="img-grid reveal-item"><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[Light Shadows And Reflections Important Notes - Class 7 Science (Curiosity) - FREE PDF Download](https://images.openai.com/static-rsc-4/fgJ4iEzL9gByUkGvk1tYJ6TJkz6m0rKJPYodmYZDFDLvmhqZONQo6y1cvTSd01_RVF5L0CONXtVn78qVH1gJjWgRc8NIlPOw4oR7ruSYh2_kJ4Zk2B94Z9jHVD-wPBr9kiCc5vutC9Bam_rZBykGh2Oir3aaVdr8nynOPUt_J_k?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/fgJ4iEzL9gByUkGvk1tYJ6TJkz6m0rKJPYodmYZDFDLvmhqZONQo6y1cvTSd01_RVF5L0CONXtVn78qVH1gJjWgRc8NIlPOw4oR7ruSYh2_kJ4Zk2B94Z9jHVD-wPBr9kiCc5vutC9Bam_rZBykGh2Oir3aaVdr8nynOPUt_J_k?purpose=inline" alt="Light Shadows And Reflections Important Notes - Class 7 Science (Curiosity) - FREE PDF Download">
+            <div class="img-caption">Light Shadows And Reflections Important Notes - Class 7 Science (Curiosity) - FREE PDF Download</div>
+          </div><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[how does light travel how can you show it ? Elaborate​ - Brainly.in](https://images.openai.com/static-rsc-4/QQFebcXyK_799PxN8-F9iJLBE9649onrwLGTfmeuOTMyt0WaYC7LJxo40TErG4u6xaHHgDQAMahkGuG5AVfJRlk8bar3V7im2r5ywxQy0jzJN6F4BsLwFCmOsvn5Viw_IuWfX-lxYOVu6CDBi5scU7xVqJncdtVyn6qIxRVZoR8?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/QQFebcXyK_799PxN8-F9iJLBE9649onrwLGTfmeuOTMyt0WaYC7LJxo40TErG4u6xaHHgDQAMahkGuG5AVfJRlk8bar3V7im2r5ywxQy0jzJN6F4BsLwFCmOsvn5Viw_IuWfX-lxYOVu6CDBi5scU7xVqJncdtVyn6qIxRVZoR8?purpose=inline" alt="how does light travel how can you show it ? Elaborate​ - Brainly.in">
+            <div class="img-caption">how does light travel how can you show it ? Elaborate​ - Brainly.in</div>
+          </div><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[St Oswald's Catholic Primary School: Science: Light investigations Year 6](https://images.openai.com/static-rsc-4/V5WA9HmRdEOCZUgl7dXl1jyS5LmMRXa2irmOL0VG9c45g0gBMAzpg07bI3kf5aL_LHgv6eGFGlyNYRB6Z4BqXyYh3kMuMdPRwSGf90h2OsgzZQid5aKCU1zEBzPUx5osbbZ_WCLVeHOq9NyNZ3qHYu8cN67cKK6ilIfFMeSvW9k?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/V5WA9HmRdEOCZUgl7dXl1jyS5LmMRXa2irmOL0VG9c45g0gBMAzpg07bI3kf5aL_LHgv6eGFGlyNYRB6Z4BqXyYh3kMuMdPRwSGf90h2OsgzZQid5aKCU1zEBzPUx5osbbZ_WCLVeHOq9NyNZ3qHYu8cN67cKK6ilIfFMeSvW9k?purpose=inline" alt="St Oswald's Catholic Primary School: Science: Light investigations Year 6">
+            <div class="img-caption">St Oswald's Catholic Primary School: Science: Light investigations Year 6</div>
+          </div></div><h3 class="reveal-item" data-md-line="28" id="heading-4"><strong>4. Vùng tối và vùng nửa tối</strong></h3>
+<div class="img-grid reveal-item"><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[schoolphysics ::Welcome::](https://images.openai.com/static-rsc-4/n1_uvLPi_UBooGtHlxqBhu3FUJm-w29A6m92gFVUSeA255gvN9-2Ob3s1QSO_IRdPp0KuAI6zTzf4lA7Tp9jbr-ESVDi_ZmTZf21WHWcG-hb_C21WVsotbtrGcgkRdW3I9IOwFdtO71__72HRa4-o6PHsAu7bBOk5qYNL7LuR7Q?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/n1_uvLPi_UBooGtHlxqBhu3FUJm-w29A6m92gFVUSeA255gvN9-2Ob3s1QSO_IRdPp0KuAI6zTzf4lA7Tp9jbr-ESVDi_ZmTZf21WHWcG-hb_C21WVsotbtrGcgkRdW3I9IOwFdtO71__72HRa4-o6PHsAu7bBOk5qYNL7LuR7Q?purpose=inline" alt="schoolphysics ::Welcome::">
+            <div class="img-caption">schoolphysics ::Welcome::</div>
+          </div><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[Geometrical Optics Laboratory](https://images.openai.com/static-rsc-4/RqZKrICXb6lW9dm17MVwY-6uxOnOwTLw1EgCjpozn-ZTsjeKNtNxrJika7AvSpozSCyo_iFEURaP1vV_9B7OMsRejwVilSa13zmRPQmRjkFOK7TrG0UAWn7dpGc6fL9uHi02_45-CR-tSAgf69lZgHzIRVexPhPg2rT2XVBBHhE?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/RqZKrICXb6lW9dm17MVwY-6uxOnOwTLw1EgCjpozn-ZTsjeKNtNxrJika7AvSpozSCyo_iFEURaP1vV_9B7OMsRejwVilSa13zmRPQmRjkFOK7TrG0UAWn7dpGc6fL9uHi02_45-CR-tSAgf69lZgHzIRVexPhPg2rT2XVBBHhE?purpose=inline" alt="Geometrical Optics Laboratory">
+            <div class="img-caption">Geometrical Optics Laboratory</div>
+          </div><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[Umbra and Penumbra formation of shadow \[1\] | Download Scientific Diagram](https://images.openai.com/static-rsc-4/g26y8KzeQoXM0ScPDTFbjn6IbRD73bhxrMUd55-o8Fc7OonjqTDxOxAoj0LDyjJCXPmIihu79FlGpoWV1lgd_4LU-76t4hRaOG0lNB7ACnPtKQGUFVceXJQixOUi2oSDHXom_uDDSpGZpI-oYVnimatL1ycCjwiXdRhSoFWXGag?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/g26y8KzeQoXM0ScPDTFbjn6IbRD73bhxrMUd55-o8Fc7OonjqTDxOxAoj0LDyjJCXPmIihu79FlGpoWV1lgd_4LU-76t4hRaOG0lNB7ACnPtKQGUFVceXJQixOUi2oSDHXom_uDDSpGZpI-oYVnimatL1ycCjwiXdRhSoFWXGag?purpose=inline" alt="Umbra and Penumbra formation of shadow \[1\] | Download Scientific Diagram">
+            <div class="img-caption">Umbra and Penumbra formation of shadow <span><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mn>1</mn></mrow><annotation encoding="application/x-tex">1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.6444em;"></span><span class="mord">1</span></span></span></span></span></span> | Download Scientific Diagram</div>
+          </div></div><h3 class="reveal-item" data-md-line="36" id="heading-5"><strong>5. Bóng của vật dưới ánh nắng</strong></h3>
+<div class="img-grid reveal-item"><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[Hydrogen wisps reveal dark energy | Nature](https://images.openai.com/static-rsc-4/KP9g_J0_uEJbOI98MI3AeivpN8ucwtrWlFzOiaYBxVv0VKK24IM4FwZln7Qo_cFhB079MFmgQXX0unZtRbSec0_3NWfzIg61BbbkpHgChz0RbxPi_7wdR-H2B9bk0TEhZnAJMt2_p5JSA-BR9TdhB5wQ4ZqtSO3crsV_9CghnTk?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/KP9g_J0_uEJbOI98MI3AeivpN8ucwtrWlFzOiaYBxVv0VKK24IM4FwZln7Qo_cFhB079MFmgQXX0unZtRbSec0_3NWfzIg61BbbkpHgChz0RbxPi_7wdR-H2B9bk0TEhZnAJMt2_p5JSA-BR9TdhB5wQ4ZqtSO3crsV_9CghnTk?purpose=inline" alt="Hydrogen wisps reveal dark energy | Nature">
+            <div class="img-caption">Hydrogen wisps reveal dark energy | Nature</div>
+          </div><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[Shadow of man on the road. Human silhouette on the pavement](https://images.openai.com/static-rsc-4/cbbogFpLXSpnujRTUqiveFk1DyV_YmAja7iZ2MeQKbI6xy8JMZ514gW4GGt487I0z5XnATpz5u6BtE-Xn683eN1qRfiLTFRylvlsbLXK0Wsmv_t9Tk10FJ8nl1tJuRLjhMdSqBdAM6mvO0B_tR82OSUHP2G0F4gzBOBijZzVfQfveoKMM83On6ItGwPlu4ow?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/cbbogFpLXSpnujRTUqiveFk1DyV_YmAja7iZ2MeQKbI6xy8JMZ514gW4GGt487I0z5XnATpz5u6BtE-Xn683eN1qRfiLTFRylvlsbLXK0Wsmv_t9Tk10FJ8nl1tJuRLjhMdSqBdAM6mvO0B_tR82OSUHP2G0F4gzBOBijZzVfQfveoKMM83On6ItGwPlu4ow?purpose=inline" alt="Shadow of man on the road. Human silhouette on the pavement">
+            <div class="img-caption">Shadow of man on the road. Human silhouette on the pavement</div>
+          </div><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[How To Read A Homemade Sundial at Lucinda Kindler blog](https://images.openai.com/static-rsc-4/n7DSpYaLA0-XOdpphJF3TPRfMxg-9nQt_61GKFsXERQEl4lfym2RZgymWctPbYAA3guo5t6Pr9syPN0ettDfwIqMCT3uXI5fYPOuq45bPEo7uUTcadz9E_qgq-IRLpjgJLZZjDeobIWpHyoI_I6b1BJJ-_CUUmVRC6SRQih02RA?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/n7DSpYaLA0-XOdpphJF3TPRfMxg-9nQt_61GKFsXERQEl4lfym2RZgymWctPbYAA3guo5t6Pr9syPN0ettDfwIqMCT3uXI5fYPOuq45bPEo7uUTcadz9E_qgq-IRLpjgJLZZjDeobIWpHyoI_I6b1BJJ-_CUUmVRC6SRQih02RA?purpose=inline" alt="How To Read A Homemade Sundial at Lucinda Kindler blog">
+            <div class="img-caption">How To Read A Homemade Sundial at Lucinda Kindler blog</div>
+          </div></div><h3 class="reveal-item" data-md-line="44" id="heading-6"><strong>6. Định luật phản xạ ánh sáng</strong></h3>
+<div class="img-grid reveal-item"><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[Law of reflection | Teaching Resources](https://images.openai.com/static-rsc-4/4OeyoSJW1DVB1BRfQ8cW09cJdLHwfSYtfgAkhdPTjIHJjgBUIev5--zSrObduEM7XAxDAbLYp_5Fgt7DUw02vtIGorT0ak538xxkEs91kcJ6_N49zC60mHL8yqdZY1rzIQhGecLf1Jh-rhXrahaAVrqjbHJPVkKdwWsevXfKvP8?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/4OeyoSJW1DVB1BRfQ8cW09cJdLHwfSYtfgAkhdPTjIHJjgBUIev5--zSrObduEM7XAxDAbLYp_5Fgt7DUw02vtIGorT0ak538xxkEs91kcJ6_N49zC60mHL8yqdZY1rzIQhGecLf1Jh-rhXrahaAVrqjbHJPVkKdwWsevXfKvP8?purpose=inline" alt="Law of reflection | Teaching Resources">
+            <div class="img-caption">Law of reflection | Teaching Resources</div>
+          </div><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[- YouTube](https://images.openai.com/static-rsc-4/eJLRYSx9nqGqXfq7n6VFgaXfw797Re_Kz-WKl-iOnyZ-XcByTHbjLMg16xbL7SUqzXWI37xiaAvSt0FRJBoJqMXgqsalE358oPA5PJah0X2C5hPNRnkamjh_kaalAYg4682WGlatgKeB-FcLLf5RGyRkUAk390LXG3x1mOMImik?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/eJLRYSx9nqGqXfq7n6VFgaXfw797Re_Kz-WKl-iOnyZ-XcByTHbjLMg16xbL7SUqzXWI37xiaAvSt0FRJBoJqMXgqsalE358oPA5PJah0X2C5hPNRnkamjh_kaalAYg4682WGlatgKeB-FcLLf5RGyRkUAk390LXG3x1mOMImik?purpose=inline" alt="- YouTube">
+            <div class="img-caption">- YouTube</div>
+          </div><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[Law of reflection | PPT](https://images.openai.com/static-rsc-4/njAbB_yiiq3RZubCW0JkQfZos3LOwx8JsPkCfYuwSiF1AI1kNwst3mPve5eSUMpgk_yHmZh0tmnGr75OznZ-kfPFlIFlqz__koSJ5KY8mbzJkCezgiwe_G-u05sjB-E_32LTlEVarcEG1QMVrsjcItqagUB-mXbvbEGMxK88LoQ?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/njAbB_yiiq3RZubCW0JkQfZos3LOwx8JsPkCfYuwSiF1AI1kNwst3mPve5eSUMpgk_yHmZh0tmnGr75OznZ-kfPFlIFlqz__koSJ5KY8mbzJkCezgiwe_G-u05sjB-E_32LTlEVarcEG1QMVrsjcItqagUB-mXbvbEGMxK88LoQ?purpose=inline" alt="Law of reflection | PPT">
+            <div class="img-caption">Law of reflection | PPT</div>
+          </div></div><h3 class="reveal-item" data-md-line="52" id="heading-7"><strong>7. Tính chất ảnh của gương phẳng bằng hai ngọn nến</strong></h3>
+<div class="img-grid reveal-item"><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[La lumière | Lelivrescolaire.fr](https://images.openai.com/static-rsc-4/vaYaWK6gtAMJXdJctReN-HaDL3vmHtlsIKjIHYT36G_xhk88zReA_GJiJMXv6kZVoYEZ1D_J89OuWSyyxpFUn_xQI7UFJG_jLHATD4M9PkejIi7cR6Nr0H61sO2nvJng4dQx53hszYhftDeTU0gztIMeMqiCgFdTOXtBTYkRWuE?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/vaYaWK6gtAMJXdJctReN-HaDL3vmHtlsIKjIHYT36G_xhk88zReA_GJiJMXv6kZVoYEZ1D_J89OuWSyyxpFUn_xQI7UFJG_jLHATD4M9PkejIi7cR6Nr0H61sO2nvJng4dQx53hszYhftDeTU0gztIMeMqiCgFdTOXtBTYkRWuE?purpose=inline" alt="La lumière | Lelivrescolaire.fr">
+            <div class="img-caption">La lumière | Lelivrescolaire.fr</div>
+          </div><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[Plano de aula - 9o ano - Espelhos Planos](https://images.openai.com/static-rsc-4/B8OFGhCX9tMt_I_o5n9SwYNp4EhONM4xGU_UdXiKJdwu-4ASX5x1fsh7J-evFApFpJwtQgP1jki7JrA3go-vHgFLAAa5SbvCeinoKWy5-ZxwER_YffrhRmxFS5bZ6Woljp-7Vfn-oRE912cmxkpJiLFsBJTHGwx-rzBRN5qUwcQ?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/B8OFGhCX9tMt_I_o5n9SwYNp4EhONM4xGU_UdXiKJdwu-4ASX5x1fsh7J-evFApFpJwtQgP1jki7JrA3go-vHgFLAAa5SbvCeinoKWy5-ZxwER_YffrhRmxFS5bZ6Woljp-7Vfn-oRE912cmxkpJiLFsBJTHGwx-rzBRN5qUwcQ?purpose=inline" alt="Plano de aula - 9o ano - Espelhos Planos">
+            <div class="img-caption">Plano de aula - 9o ano - Espelhos Planos</div>
+          </div><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[La Physique-Chimie autrement | Lelivrescolaire.fr](https://images.openai.com/static-rsc-4/ib06tcj8IL0WfFblAsxAn6e063z6KohJxY-XE6lNLEDLChi9B770FK_cKbCxtfD8U3B89u3Q0TcZdhvkP-pWHf5L7unnr8pkA33tLIKbu82GIG5K6CflvWgrgo57mUY8MdUWLH1xlsffFNKh7W1MYQvvVidJpuUSkuyaCr1i2h0?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/ib06tcj8IL0WfFblAsxAn6e063z6KohJxY-XE6lNLEDLChi9B770FK_cKbCxtfD8U3B89u3Q0TcZdhvkP-pWHf5L7unnr8pkA33tLIKbu82GIG5K6CflvWgrgo57mUY8MdUWLH1xlsffFNKh7W1MYQvvVidJpuUSkuyaCr1i2h0?purpose=inline" alt="La Physique-Chimie autrement | Lelivrescolaire.fr">
+            <div class="img-caption">La Physique-Chimie autrement | Lelivrescolaire.fr</div>
+          </div></div><h3 class="reveal-item" data-md-line="60" id="heading-8"><strong>8. Chữ viết ngược ECNALUBMA và TÌM</strong></h3>
+<div class="img-grid reveal-item"><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[Domanda specchio fisica – Domande – SOS Matematica](https://images.openai.com/static-rsc-4/YqULdvAaost4vG9SkSEm4F5XKjdqcnGGlSiK1k20AEhB9_A3YxFxvXiXYTA7Uf9Hfl4nX3yb7uOUlZaZZjKNg5DOBkCBdYMrr2ix_aW3k3mRzaZbhlKBkl_QGU32B6k97UtJNTqP5Y02Z7gHJkg47jtd8cjELG9q8RPjxD_LLns?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/YqULdvAaost4vG9SkSEm4F5XKjdqcnGGlSiK1k20AEhB9_A3YxFxvXiXYTA7Uf9Hfl4nX3yb7uOUlZaZZjKNg5DOBkCBdYMrr2ix_aW3k3mRzaZbhlKBkl_QGU32B6k97UtJNTqP5Y02Z7gHJkg47jtd8cjELG9q8RPjxD_LLns?purpose=inline" alt="Domanda specchio fisica – Domande – SOS Matematica">
+            <div class="img-caption">Domanda specchio fisica – Domande – SOS Matematica</div>
+          </div><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[Tại sao chữ 'Ambulance' trên xe cứu thương lại viết ngược? | Znews.vn](https://images.openai.com/static-rsc-4/thKjliHv662_LicCh2JDGAMm23S87XzS4rEJ0WXZfYPs2YT7hABOpg10h935QF3KKAGBooQBXlXCORFD9X1mGcBeHjRf64j5BQrGgs4ds244YVRHcJbWgD5VxHnvOm_ymrfuEGTiLYTYZpnT75ay-v0PCUKqDP2iiI27LXvV8t4?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/thKjliHv662_LicCh2JDGAMm23S87XzS4rEJ0WXZfYPs2YT7hABOpg10h935QF3KKAGBooQBXlXCORFD9X1mGcBeHjRf64j5BQrGgs4ds244YVRHcJbWgD5VxHnvOm_ymrfuEGTiLYTYZpnT75ay-v0PCUKqDP2iiI27LXvV8t4?purpose=inline" alt="Tại sao chữ 'Ambulance' trên xe cứu thương lại viết ngược? | Znews.vn">
+            <div class="img-caption">Tại sao chữ 'Ambulance' trên xe cứu thương lại viết ngược? | Znews.vn</div>
+          </div><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[Why Does a Mirror Flip Left and Right but Not Up and Down? - LivePhysics](https://images.openai.com/static-rsc-4/HIgnAXTuXOfgau19Kur8aCl1y40rKswZn41KKqlyXk17EYAeatgE1_fxWdLDh5cq5V-GtG3LZgC7HbCzV9AT6dfAixGZh-HqyhlGsr-3VGadGQtAGdeyLqLyPPtIgIthg62djjX26ZnosNVMO2Z5VCdtt9d-3LcB817-qadpDIA?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/HIgnAXTuXOfgau19Kur8aCl1y40rKswZn41KKqlyXk17EYAeatgE1_fxWdLDh5cq5V-GtG3LZgC7HbCzV9AT6dfAixGZh-HqyhlGsr-3VGadGQtAGdeyLqLyPPtIgIthg62djjX26ZnosNVMO2Z5VCdtt9d-3LcB817-qadpDIA?purpose=inline" alt="Why Does a Mirror Flip Left and Right but Not Up and Down? - LivePhysics">
+            <div class="img-caption">Why Does a Mirror Flip Left and Right but Not Up and Down? - LivePhysics</div>
+          </div></div></section>
+
+              <section class="lesson-section">
+                <h2 class="reveal-item" data-md-line="68" id="heading-9"><strong>II. Hiện tượng ánh sáng trong đời sống</strong></h2>
+            <h3 class="reveal-item" data-md-line="70" id="heading-10"><strong>9. Vai trò của ánh sáng đối với sinh vật</strong></h3>
+<div class="img-grid reveal-item"><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[¿Cómo se llama el proceso en el cual las plantas transforman la energí](https://images.openai.com/static-rsc-4/BjTbKGM0amqaQxPfsFduKvdrzB08C7DSSfTkRZijDzmqTTj2ZcwB7EyVUsDXj9wfqo9cDK8BXmq2VDGK24satd2WWkg0ra2ewnhHsC_i_53vHBzkp8iWw--UesrelFQdTu3_AXV_C8rhQP2eYdVQP0Y29t0JDhoUcoycNE8FQxY?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/BjTbKGM0amqaQxPfsFduKvdrzB08C7DSSfTkRZijDzmqTTj2ZcwB7EyVUsDXj9wfqo9cDK8BXmq2VDGK24satd2WWkg0ra2ewnhHsC_i_53vHBzkp8iWw--UesrelFQdTu3_AXV_C8rhQP2eYdVQP0Y29t0JDhoUcoycNE8FQxY?purpose=inline" alt="¿Cómo se llama el proceso en el cual las plantas transforman la energí">
+            <div class="img-caption">¿Cómo se llama el proceso en el cual las plantas transforman la energí</div>
+          </div><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[Biodiversity Day 2023](https://images.openai.com/static-rsc-4/i-v_-TsvDATFIhWe227ATJi5zAP9FsKexiDO9C-fV-hktjP1jpIe1m71HWeZAGrolpw58fX5t0X4qnxV2B8HVXO9XDtYgppBids-saSgyp6gVfGU5_6k10aqwJrsIRxHaMr0rxcyl7Groa-92opFi3nJ1cfGftlQyuRSgfGSHHU?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/i-v_-TsvDATFIhWe227ATJi5zAP9FsKexiDO9C-fV-hktjP1jpIe1m71HWeZAGrolpw58fX5t0X4qnxV2B8HVXO9XDtYgppBids-saSgyp6gVfGU5_6k10aqwJrsIRxHaMr0rxcyl7Groa-92opFi3nJ1cfGftlQyuRSgfGSHHU?purpose=inline" alt="Biodiversity Day 2023">
+            <div class="img-caption">Biodiversity Day 2023</div>
+          </div><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[Ayçiçekleri Gün Boyu Güneşi Nasıl Takip Edebiliyor? - Webtekno – Güncel Teknoloji Haberleri ve Video İncelemeleri](https://images.openai.com/static-rsc-4/kSMgJ78kOHE_v5l1jPWms27iBeaq5R3BEumtMNhm-TR11DV8UeZ74jADbR8rLTO2JlFatznG247susJdM5MgbkYbCb2e5bxdPSel5A9nEiekesq8eNbThmSgqV8uMlSQU_N-XzMF8tlAL3UR3uu9ccBQh4Z0XHFO2IU_QUjIEco?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/kSMgJ78kOHE_v5l1jPWms27iBeaq5R3BEumtMNhm-TR11DV8UeZ74jADbR8rLTO2JlFatznG247susJdM5MgbkYbCb2e5bxdPSel5A9nEiekesq8eNbThmSgqV8uMlSQU_N-XzMF8tlAL3UR3uu9ccBQh4Z0XHFO2IU_QUjIEco?purpose=inline" alt="Ayçiçekleri Gün Boyu Güneşi Nasıl Takip Edebiliyor? - Webtekno – Güncel Teknoloji Haberleri ve Video İncelemeleri">
+            <div class="img-caption">Ayçiçekleri Gün Boyu Güneşi Nasıl Takip Edebiliyor? - Webtekno – Güncel Teknoloji Haberleri ve Video İncelemeleri</div>
+          </div></div><h3 class="reveal-item" data-md-line="78" id="heading-11"><strong>10. Chai nước nóng lên dưới ánh nắng</strong></h3>
+<div class="img-grid reveal-item"><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[Bức xạ UV trên nhựa có tác hại thế nào ? Giải pháp sử dụng phụ gia chống UV](https://images.openai.com/static-rsc-4/dRhKwGKXKNX9mpVP_bg1I6N22nERbNJ0imXnztoPZS8eh0jOwlYAakbbGsMRF3133134SIs5iBCVzRaA9YyagsVVxSD4Uz44bAEzPcRgirBXvoEd0mfpOBe7eidXnfkpdo-UZENtE49KcguBQSgSF3wCiJWHCt0Vd0EKQMqGSNQ?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/dRhKwGKXKNX9mpVP_bg1I6N22nERbNJ0imXnztoPZS8eh0jOwlYAakbbGsMRF3133134SIs5iBCVzRaA9YyagsVVxSD4Uz44bAEzPcRgirBXvoEd0mfpOBe7eidXnfkpdo-UZENtE49KcguBQSgSF3wCiJWHCt0Vd0EKQMqGSNQ?purpose=inline" alt="Bức xạ UV trên nhựa có tác hại thế nào ? Giải pháp sử dụng phụ gia chống UV">
+            <div class="img-caption">Bức xạ UV trên nhựa có tác hại thế nào ? Giải pháp sử dụng phụ gia chống UV</div>
+          </div><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[Mini panel solar para cargar celulares: guía técnica](https://images.openai.com/static-rsc-4/-ne6Ak-0Oc-RLyqtAV6xEUnzZIX-CYeD5_z8jIuXoMfXG2FOx1TbmfROcyUzINe5qA-604YIh8CsLBErttoDSaMW76FR8VDXNI1DWU95nvwJu8tX8IYF6s59zd5aer0F1EKoVKfhdLMqRglkBSYuBv500A-1RPLXkeDuvOwOEFw?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/-ne6Ak-0Oc-RLyqtAV6xEUnzZIX-CYeD5_z8jIuXoMfXG2FOx1TbmfROcyUzINe5qA-604YIh8CsLBErttoDSaMW76FR8VDXNI1DWU95nvwJu8tX8IYF6s59zd5aer0F1EKoVKfhdLMqRglkBSYuBv500A-1RPLXkeDuvOwOEFw?purpose=inline" alt="Mini panel solar para cargar celulares: guía técnica">
+            <div class="img-caption">Mini panel solar para cargar celulares: guía técnica</div>
+          </div><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[Experimento con botella PET: calentamiento de agua, pérdidas y curva tiempo–°C](https://images.openai.com/static-rsc-4/qiDguoz1uHiEw65mmxVzLPNHKjOEsLX9YxEOg9gsuh_nYHWSwL2RSM_rOOCXDaX24wCKPaRuEG_4jMOoXVK0FiVYuN2hbRn-VkOLeBT52a_m7CDLBkXSFiL4aFAfE91h4kTtAG8kBlbzBDKWuhrey4xHGvFThsOyQxx-vR39jTA?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/qiDguoz1uHiEw65mmxVzLPNHKjOEsLX9YxEOg9gsuh_nYHWSwL2RSM_rOOCXDaX24wCKPaRuEG_4jMOoXVK0FiVYuN2hbRn-VkOLeBT52a_m7CDLBkXSFiL4aFAfE91h4kTtAG8kBlbzBDKWuhrey4xHGvFThsOyQxx-vR39jTA?purpose=inline" alt="Experimento con botella PET: calentamiento de agua, pérdidas y curva tiempo–°C">
+            <div class="img-caption">Experimento con botella PET: calentamiento de agua, pérdidas y curva tiempo–°C</div>
+          </div></div><h3 class="reveal-item" data-md-line="86" id="heading-12"><strong>11. Trò chơi tạo hình bóng bằng bàn tay</strong></h3>
+<div class="img-grid reveal-item"><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[play shadow projected against a white background, rabbit](https://images.openai.com/static-rsc-4/Xol_exaqGvoURKas2_wbdGSuxI4KhcpEiWfiWKX3xUivf-RAQ0aaa7teU-qc7KAL7d0DUfSyL58MKR_1y32tXNZe_JErJSpw0h6lOREHjssbQtpxc67Xs62gcgW2kjtLyTbmIiaaAomNWKatofxmOlYwV6_h25zrNBxD-JdGkFu4JXou84mxlHPYTnWEdm2Z?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/Xol_exaqGvoURKas2_wbdGSuxI4KhcpEiWfiWKX3xUivf-RAQ0aaa7teU-qc7KAL7d0DUfSyL58MKR_1y32tXNZe_JErJSpw0h6lOREHjssbQtpxc67Xs62gcgW2kjtLyTbmIiaaAomNWKatofxmOlYwV6_h25zrNBxD-JdGkFu4JXou84mxlHPYTnWEdm2Z?purpose=inline" alt="play shadow projected against a white background, rabbit">
+            <div class="img-caption">play shadow projected against a white background, rabbit</div>
+          </div><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[Shadow - 阴影简述 | 鹏の箱庭](https://images.openai.com/static-rsc-4/vaSwNt2bSoszV33yGS1-ahiht2ZppdihmnAchinvCczAViOPsMxz_iOVfoINbzlZUWjpoCJFSCu4K4DMkiKZTINBHf2Bi521kwgvG7OG8TcAQytdoh49axxnDEM7PitwOUEy8NratfQXl8bASqf8nR2Yy8tXipq5PLc1nDcSAdY?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/vaSwNt2bSoszV33yGS1-ahiht2ZppdihmnAchinvCczAViOPsMxz_iOVfoINbzlZUWjpoCJFSCu4K4DMkiKZTINBHf2Bi521kwgvG7OG8TcAQytdoh49axxnDEM7PitwOUEy8NratfQXl8bASqf8nR2Yy8tXipq5PLc1nDcSAdY?purpose=inline" alt="Shadow - 阴影简述 | 鹏の箱庭">
+            <div class="img-caption">Shadow - 阴影简述 | 鹏の箱庭</div>
+          </div><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[Teatro de Sombras com as Mãos | Flickr](https://images.openai.com/static-rsc-4/gCA692HFy2kZhqgzAEsIEniZP05Ps3E5ksmNSln14510R6ue2psADm2Dc6H1mPDtOmjjJuQD6dFZTqKFf-At5vjVGaSiXJdKA0eJNrSW8MH8uYP3Ua4kzAfGLFY5yvhj77c1v7uCIXjiJq_7AyZvFfF-qWCTkLYegRSNiismBys?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/gCA692HFy2kZhqgzAEsIEniZP05Ps3E5ksmNSln14510R6ue2psADm2Dc6H1mPDtOmjjJuQD6dFZTqKFf-At5vjVGaSiXJdKA0eJNrSW8MH8uYP3Ua4kzAfGLFY5yvhj77c1v7uCIXjiJq_7AyZvFfF-qWCTkLYegRSNiismBys?purpose=inline" alt="Teatro de Sombras com as Mãos | Flickr">
+            <div class="img-caption">Teatro de Sombras com as Mãos | Flickr</div>
+          </div></div><h3 class="reveal-item" data-md-line="94" id="heading-13"><strong>12. Hiện tượng nhật thực</strong></h3>
+<div class="img-grid reveal-item"><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[Watch the Sun's Elusive Corona Appear in Time-Lapse Solar Eclipse Video | Space](https://images.openai.com/static-rsc-4/SbDcjSo6nhIXAVAdeYeH8dWuzFLEROQEFh3dqmiTu6HqN_RKzs6Ya7cTv-Ikj8wjIPoefPHyCe8CDJdWSxOOeroyJh_EmGMzaZi_n3hOPdzJ_3BlvAGjrBg6jTxUTy1COfE6lNgiZ4A-2SvteGje9VYQbak3-WfCQ1dh0OWrRhg?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/SbDcjSo6nhIXAVAdeYeH8dWuzFLEROQEFh3dqmiTu6HqN_RKzs6Ya7cTv-Ikj8wjIPoefPHyCe8CDJdWSxOOeroyJh_EmGMzaZi_n3hOPdzJ_3BlvAGjrBg6jTxUTy1COfE6lNgiZ4A-2SvteGje9VYQbak3-WfCQ1dh0OWrRhg?purpose=inline" alt="Watch the Sun's Elusive Corona Appear in Time-Lapse Solar Eclipse Video | Space">
+            <div class="img-caption">Watch the Sun's Elusive Corona Appear in Time-Lapse Solar Eclipse Video | Space</div>
+          </div><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[2017 Solar Eclipse - NWS Riverton, Wyoming](https://images.openai.com/static-rsc-4/xILzefMZ4kTVz1Nv3wMG-T_9PNVaNY2wBc4njYa6Ec7MA0RIkPKMVUa7q4njpds-C0wGIJ7HPtrgklO3AWJSxPbbD7WRmUvQOyuStga3defF-JdScXHkq_khsZWU6LqZ3ihKvv7k_SHYlM7_Erg_CsH4D34nctM0R-iKHdl-9pw?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/xILzefMZ4kTVz1Nv3wMG-T_9PNVaNY2wBc4njYa6Ec7MA0RIkPKMVUa7q4njpds-C0wGIJ7HPtrgklO3AWJSxPbbD7WRmUvQOyuStga3defF-JdScXHkq_khsZWU6LqZ3ihKvv7k_SHYlM7_Erg_CsH4D34nctM0R-iKHdl-9pw?purpose=inline" alt="2017 Solar Eclipse - NWS Riverton, Wyoming">
+            <div class="img-caption">2017 Solar Eclipse - NWS Riverton, Wyoming</div>
+          </div><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[Evo kako je pomrčina Sunca izgledala diljem svijeta - Večernji.hr](https://images.openai.com/static-rsc-4/HONUnqcNGAopSBqQ7CaYq3ZrxcECX-xn5sTQKKLuRO2lqfTLBgMhAzP1OxMf6teKc9f34gK7UWrqElIeiMm_CpUtlYarHxf2t9wTlc_NVNTQtu1MAZD0U5J8QZE7hgrLSJbXNEAO0PtMqccscTRyDodVOdWLpqbAS0wiNzKAQ7I?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/HONUnqcNGAopSBqQ7CaYq3ZrxcECX-xn5sTQKKLuRO2lqfTLBgMhAzP1OxMf6teKc9f34gK7UWrqElIeiMm_CpUtlYarHxf2t9wTlc_NVNTQtu1MAZD0U5J8QZE7hgrLSJbXNEAO0PtMqccscTRyDodVOdWLpqbAS0wiNzKAQ7I?purpose=inline" alt="Evo kako je pomrčina Sunca izgledala diljem svijeta - Večernji.hr">
+            <div class="img-caption">Evo kako je pomrčina Sunca izgledala diljem svijeta - Večernji.hr</div>
+          </div></div><h3 class="reveal-item" data-md-line="102" id="heading-14"><strong>13. Phản xạ ánh sáng trên mặt hồ phẳng và gợn sóng</strong></h3>
+<div class="img-grid reveal-item"><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[Backpacking für Anfänger: Die besten Reiseziele](https://images.openai.com/static-rsc-4/84_7mamX7WzlLksNpeENpAvWSnh6QU-YuibYcYJIDk1BrY8GThvCf9RhosM0gm7rOIhp8ap0IYBWVv-tTMlGbLGo8hU_UDkJscetEPkXgXYJzpyOgKPrPj4l7chMcAG5DXqMDcbelTgY9EUEV0rrNLZNjdewwHYpkVB693U1Jlg?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/84_7mamX7WzlLksNpeENpAvWSnh6QU-YuibYcYJIDk1BrY8GThvCf9RhosM0gm7rOIhp8ap0IYBWVv-tTMlGbLGo8hU_UDkJscetEPkXgXYJzpyOgKPrPj4l7chMcAG5DXqMDcbelTgY9EUEV0rrNLZNjdewwHYpkVB693U1Jlg?purpose=inline" alt="Backpacking für Anfänger: Die besten Reiseziele">
+            <div class="img-caption">Backpacking für Anfänger: Die besten Reiseziele</div>
+          </div><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[Getting to Lake Carezza above the Eggental](https://images.openai.com/static-rsc-4/1xQM3FD8G1lnA_VeLoXUj7xe65tt3e5gY1wnGt6QJwmcsvMch_oLyadqRn-dRD9VRfrF2H0FuDxM4gE0dgBTCqJHrBI0ZZiYSK9cb20DBygNvMw2axSnJ8WHPXdQfm06QRVZdKDKaMnFBW3jLUQYQC9yAwGIgyhD410ZIfLvy7A?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/1xQM3FD8G1lnA_VeLoXUj7xe65tt3e5gY1wnGt6QJwmcsvMch_oLyadqRn-dRD9VRfrF2H0FuDxM4gE0dgBTCqJHrBI0ZZiYSK9cb20DBygNvMw2axSnJ8WHPXdQfm06QRVZdKDKaMnFBW3jLUQYQC9yAwGIgyhD410ZIfLvy7A?purpose=inline" alt="Getting to Lake Carezza above the Eggental">
+            <div class="img-caption">Getting to Lake Carezza above the Eggental</div>
+          </div><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[CK12-Foundation](https://images.openai.com/static-rsc-4/nbsR-XlzyozF0khInGRJMIbO1ykIxFawRbFVexlwTmPiBJ28DL7FVh5P9GmXT4Vm9bhloB8Wo70jQW6uandQUwa9Imi2kDlevPUL0mf8tS8x9d3aeUmHsUrfBI7w7qsEr-UUSHeVHUpwN3jLp3sYaDlPzngWMkQvP9NFe6BBxAM?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/nbsR-XlzyozF0khInGRJMIbO1ykIxFawRbFVexlwTmPiBJ28DL7FVh5P9GmXT4Vm9bhloB8Wo70jQW6uandQUwa9Imi2kDlevPUL0mf8tS8x9d3aeUmHsUrfBI7w7qsEr-UUSHeVHUpwN3jLp3sYaDlPzngWMkQvP9NFe6BBxAM?purpose=inline" alt="CK12-Foundation">
+            <div class="img-caption">CK12-Foundation</div>
+          </div></div><h3 class="reveal-item" data-md-line="110" id="heading-15"><strong>14. Soi gương và khoảng cách vật – ảnh</strong></h3>
+<div class="img-grid reveal-item"><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[How to Know Your Kibbe Body Type: Complete Step-by-Step Guide](https://images.openai.com/static-rsc-4/FDLpNfbLsMPgV-5szrufpSCiD8jjk7Sn948NnJDtwikaUpptvXH3CEeUr-BM79dB5DlwBG02BPnVxR_5dWpPJb7xrVkMDGPIcssqvM6D9kg41JydvJHO_eHs7rz0VMk8b8g-etUcju9hU3V18PDabwCZNGpdcma4rsbnC8VZ3nY?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/FDLpNfbLsMPgV-5szrufpSCiD8jjk7Sn948NnJDtwikaUpptvXH3CEeUr-BM79dB5DlwBG02BPnVxR_5dWpPJb7xrVkMDGPIcssqvM6D9kg41JydvJHO_eHs7rz0VMk8b8g-etUcju9hU3V18PDabwCZNGpdcma4rsbnC8VZ3nY?purpose=inline" alt="How to Know Your Kibbe Body Type: Complete Step-by-Step Guide">
+            <div class="img-caption">How to Know Your Kibbe Body Type: Complete Step-by-Step Guide</div>
+          </div><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[PPT - Reflection of Light PowerPoint Presentation, free download - ID:2626912](https://images.openai.com/static-rsc-4/E2RQr8nXyiw4QB433JvqFC1UPIS1MQ76Sn3twtmntLSjOwEGupacRbADQHVsDe5h9-BpxEKBovjlmOqcUZb0SpHMNzqwDfGR_J1wPAkZ1rezVFTNxLb1wmujfg5zfi-GOZhLELu2HgDAP1S-iFPnfR7yKjV_AHky-RvtZ9EyDnk?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/E2RQr8nXyiw4QB433JvqFC1UPIS1MQ76Sn3twtmntLSjOwEGupacRbADQHVsDe5h9-BpxEKBovjlmOqcUZb0SpHMNzqwDfGR_J1wPAkZ1rezVFTNxLb1wmujfg5zfi-GOZhLELu2HgDAP1S-iFPnfR7yKjV_AHky-RvtZ9EyDnk?purpose=inline" alt="PPT - Reflection of Light PowerPoint Presentation, free download - ID:2626912">
+            <div class="img-caption">PPT - Reflection of Light PowerPoint Presentation, free download - ID:2626912</div>
+          </div><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[man looking at mirror in bathroom](https://images.openai.com/static-rsc-4/-QGcanZxIZ2h4psl-UQaYw85MgZcC4mO50Pt9hdpYsgnCrBOddEDllwKQngMphlbWLdIDc6Ckqa0Py_fNFibZv24OkWVVImXdP9Io7CWEWYFd3c14IiKeiWUzBvRkkAeDOziB7L2OG_gLBnVJ9jOB8ehPKZTcvGimy5oBPr8hc29YJ1QOU5f_Il6NZ7h93eG?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/-QGcanZxIZ2h4psl-UQaYw85MgZcC4mO50Pt9hdpYsgnCrBOddEDllwKQngMphlbWLdIDc6Ckqa0Py_fNFibZv24OkWVVImXdP9Io7CWEWYFd3c14IiKeiWUzBvRkkAeDOziB7L2OG_gLBnVJ9jOB8ehPKZTcvGimy5oBPr8hc29YJ1QOU5f_Il6NZ7h93eG?purpose=inline" alt="man looking at mirror in bathroom">
+            <div class="img-caption">man looking at mirror in bathroom</div>
+          </div></div><h3 class="reveal-item" data-md-line="118" id="heading-16"><strong>15. Tính đối xứng trong tự nhiên</strong></h3>
+<div class="img-grid reveal-item"><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[macro beautiful butterfly Idea leuconoe](https://images.openai.com/static-rsc-4/hpImEnWiTkzBagoutSWd3n-5UrvkkrXdRi4o7QKYLNsyEi65fFtH1TtvtotIq_hpD0JuXkArYHuXloRRpHX9K4Z1lD0ZP66fSfVBnroMy39um4RmZuB_oZgzNtLlDS_M7XD6oqoDqdNmfv5Ha7cAtJpUlApdJKg76-9INVYdGLdsfkTBKtoR2HbbPL-8NzE9?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/hpImEnWiTkzBagoutSWd3n-5UrvkkrXdRi4o7QKYLNsyEi65fFtH1TtvtotIq_hpD0JuXkArYHuXloRRpHX9K4Z1lD0ZP66fSfVBnroMy39um4RmZuB_oZgzNtLlDS_M7XD6oqoDqdNmfv5Ha7cAtJpUlApdJKg76-9INVYdGLdsfkTBKtoR2HbbPL-8NzE9?purpose=inline" alt="macro beautiful butterfly Idea leuconoe">
+            <div class="img-caption">macro beautiful butterfly Idea leuconoe</div>
+          </div><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[Matin, Neige, Montagnes, Reflet, Lac calme, Hiver, 5K Aperçu | 10wallpaper.com](https://images.openai.com/static-rsc-4/dIilE0wMgEn2XLZmy8RR0zxDJVunNiL0MT6WNOw6OG1u6icBmUkKn17YhtgAN2nTObjEF-XO5fLKQobFu5yQV5GkC-SdvOT27zAig8lVX2LUnEX0yADN7omgCAHGP6dTeuGetQ-u-AyiWchpNiRD-k5b_AAxf4On1QfE4_57l4k?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/dIilE0wMgEn2XLZmy8RR0zxDJVunNiL0MT6WNOw6OG1u6icBmUkKn17YhtgAN2nTObjEF-XO5fLKQobFu5yQV5GkC-SdvOT27zAig8lVX2LUnEX0yADN7omgCAHGP6dTeuGetQ-u-AyiWchpNiRD-k5b_AAxf4On1QfE4_57l4k?purpose=inline" alt="Matin, Neige, Montagnes, Reflet, Lac calme, Hiver, 5K Aperçu | 10wallpaper.com">
+            <div class="img-caption">Matin, Neige, Montagnes, Reflet, Lac calme, Hiver, 5K Aperçu | 10wallpaper.com</div>
+          </div><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[Por que a evolução resulta em formas simétricas?](https://images.openai.com/static-rsc-4/ROsSkVlGhmJQxil6rZMZZYr-FGosjdCY4fvKS-1yefKJiUo3vdbXbllnIfuWsBaNW3kv6Yw5z2xp6dhpvu89VcPBdCjZ3jS5bPNqh4VzbYdX-a_NljOmMXvrbMCoiqp5OMS2YhAebKZz9S81ftY__bdwJk09EZF9RnL3z954pLw?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/ROsSkVlGhmJQxil6rZMZZYr-FGosjdCY4fvKS-1yefKJiUo3vdbXbllnIfuWsBaNW3kv6Yw5z2xp6dhpvu89VcPBdCjZ3jS5bPNqh4VzbYdX-a_NljOmMXvrbMCoiqp5OMS2YhAebKZz9S81ftY__bdwJk09EZF9RnL3z954pLw?purpose=inline" alt="Por que a evolução resulta em formas simétricas?">
+            <div class="img-caption">Por que a evolução resulta em formas simétricas?</div>
+          </div></div></section>
+
+              <section class="lesson-section">
+                <h2 class="reveal-item" data-md-line="126" id="heading-17"><strong>III. Ứng dụng của ánh sáng</strong></h2>
+            <h3 class="reveal-item" data-md-line="128" id="heading-18"><strong>16. Bình nước nóng năng lượng mặt trời</strong></h3>
+<div class="img-grid reveal-item"><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[KSIT | Best Engineering Colleges in Bangalore](https://images.openai.com/static-rsc-4/ducsGam1zFj_KGoLXEbFgpaDsx_roxGzKUzKkMl4fkIhS2UKF1nJEmuPg7QiEjtNeQnEGHuqBr-aKydRMHJGQqATO4HLUCkAQWhNe9adG-IKfQELagwFP-7amoF7eAP4t_WWGlDGpe6bq8K1NdDvdRcCAX_NRIJAssb8DM5H-tQ?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/ducsGam1zFj_KGoLXEbFgpaDsx_roxGzKUzKkMl4fkIhS2UKF1nJEmuPg7QiEjtNeQnEGHuqBr-aKydRMHJGQqATO4HLUCkAQWhNe9adG-IKfQELagwFP-7amoF7eAP4t_WWGlDGpe6bq8K1NdDvdRcCAX_NRIJAssb8DM5H-tQ?purpose=inline" alt="KSIT | Best Engineering Colleges in Bangalore">
+            <div class="img-caption">KSIT | Best Engineering Colleges in Bangalore</div>
+          </div><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[Solar Photovoltaic vs Solar Thermal Energy Systems as Energy Source](https://images.openai.com/static-rsc-4/jUURakS1y6P-oV_0v8a7N9m5FIK-dbslOnkw5er4SaYc-cBAyMJRCmRni8q1VDNDR70p4-iBn_OyWOV3kLZv8LdGAKeMXjlLY6WDlgnrLlXQWvFpYsX5QELNvwmAjEvkuUIaqVPlX3mf9CRZ1zek6t_B21MxXN1U7fyae1Rldks?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/jUURakS1y6P-oV_0v8a7N9m5FIK-dbslOnkw5er4SaYc-cBAyMJRCmRni8q1VDNDR70p4-iBn_OyWOV3kLZv8LdGAKeMXjlLY6WDlgnrLlXQWvFpYsX5QELNvwmAjEvkuUIaqVPlX3mf9CRZ1zek6t_B21MxXN1U7fyae1Rldks?purpose=inline" alt="Solar Photovoltaic vs Solar Thermal Energy Systems as Energy Source">
+            <div class="img-caption">Solar Photovoltaic vs Solar Thermal Energy Systems as Energy Source</div>
+          </div><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[Solar System Installation in Armenia | Sunny City](https://images.openai.com/static-rsc-4/pChO3SnSSRyc1aI38DopXKwQWVaSKe6twGq-BPm8cP6V-FKrOXfEQDrlYsqviAFTw7eyEhfZ6uL9APAFKHkFXvCGK-AoGZmGjoAfnhVoU19NnFiqeUeShumHRCm0CGBclenqGsXBqeR0MhjYwXLSxbfPqKIGUgXoIa9vmYeKCE0?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/pChO3SnSSRyc1aI38DopXKwQWVaSKe6twGq-BPm8cP6V-FKrOXfEQDrlYsqviAFTw7eyEhfZ6uL9APAFKHkFXvCGK-AoGZmGjoAfnhVoU19NnFiqeUeShumHRCm0CGBclenqGsXBqeR0MhjYwXLSxbfPqKIGUgXoIa9vmYeKCE0?purpose=inline" alt="Solar System Installation in Armenia | Sunny City">
+            <div class="img-caption">Solar System Installation in Armenia | Sunny City</div>
+          </div></div><h3 class="reveal-item" data-md-line="136" id="heading-19"><strong>17. Bút laser và đèn pin</strong></h3>
+<div class="img-grid reveal-item"><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[Utilisation d'un pointeur laser rouge 5mW - Blog](https://images.openai.com/static-rsc-4/FKDM6Rn5zRdhPtIHlG2I_vSjmssGOMjfYVyinUKnzlwGeXz_gLzK9lJsNz9Q32Qza3Jjrenu1mrHqfenst9Ru1lWA-rbDmo3JvTOd22ZG6Uv7Z5hfTGMTtOowU3KEZFeHr83JPQnAaF3stlFMd1_eWOGKvo-qG0CSVirdXxROrU?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/FKDM6Rn5zRdhPtIHlG2I_vSjmssGOMjfYVyinUKnzlwGeXz_gLzK9lJsNz9Q32Qza3Jjrenu1mrHqfenst9Ru1lWA-rbDmo3JvTOd22ZG6Uv7Z5hfTGMTtOowU3KEZFeHr83JPQnAaF3stlFMd1_eWOGKvo-qG0CSVirdXxROrU?purpose=inline" alt="Utilisation d'un pointeur laser rouge 5mW - Blog">
+            <div class="img-caption">Utilisation d'un pointeur laser rouge 5mW - Blog</div>
+          </div><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[Hey, You Down There - Year 7 PDF Download](https://images.openai.com/static-rsc-4/NtoECgwOyutRPB0ghPQmRcNYGKudHvAyTpuwiv97zZXGp4aeLKgKkE9VNrr1jlBckdMiUG2aGWzkFx_BocR6iNJGkN6awdpWMtr-Bj5_xTH8FJ8bV7spptgKy1Ou3_nDBAQTRcBk18r9S5-5sLwEP8G4oNmNY42Hh4K0u6PGBqs?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/NtoECgwOyutRPB0ghPQmRcNYGKudHvAyTpuwiv97zZXGp4aeLKgKkE9VNrr1jlBckdMiUG2aGWzkFx_BocR6iNJGkN6awdpWMtr-Bj5_xTH8FJ8bV7spptgKy1Ou3_nDBAQTRcBk18r9S5-5sLwEP8G4oNmNY42Hh4K0u6PGBqs?purpose=inline" alt="Hey, You Down There - Year 7 PDF Download">
+            <div class="img-caption">Hey, You Down There - Year 7 PDF Download</div>
+          </div><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[File:Laser Pointer.jpg - Wikimedia Commons](https://images.openai.com/static-rsc-4/k2Di2qZr61dmUWjJCdKE3hmeqNKifRpkUbcljfyrboLSqngKmCTwuVOE0fU-1eNCKq5oPT_B5yZFuUUeVWM684p5QcC_xmkwBZM-Y2SfobCDxIgYpKXEhMNXG63kaFMXB8-Ddq2Jii29AtgbXaBTQvlPjw_bQWG2pajySSUtCD0?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/k2Di2qZr61dmUWjJCdKE3hmeqNKifRpkUbcljfyrboLSqngKmCTwuVOE0fU-1eNCKq5oPT_B5yZFuUUeVWM684p5QcC_xmkwBZM-Y2SfobCDxIgYpKXEhMNXG63kaFMXB8-Ddq2Jii29AtgbXaBTQvlPjw_bQWG2pajySSUtCD0?purpose=inline" alt="File:Laser Pointer.jpg - Wikimedia Commons">
+            <div class="img-caption">File:Laser Pointer.jpg - Wikimedia Commons</div>
+          </div></div><h3 class="reveal-item" data-md-line="144" id="heading-20"><strong>18. Gương điều hướng ánh sáng và ứng dụng của gương</strong></h3>
+<div class="img-grid reveal-item"><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[Photos of Beams of Sunlight Bouncing Around a Room | PetaPixel](https://images.openai.com/static-rsc-4/u70pwJPLTohIJNBrWOrh9ke6hSvS0gqcS3b0pbkirbZfDqt8eEdXnNu1mLAKACh0UnwYCCYu428T5eoEoFLj_RlP__XXMGyPf3uU1RdjGG4es7r42Rg-Ivky3bU4R4MDcjiqSZFrmxfKWHrdFnM-ygOwdh7mlGgjeECg9oOE9Qk?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/u70pwJPLTohIJNBrWOrh9ke6hSvS0gqcS3b0pbkirbZfDqt8eEdXnNu1mLAKACh0UnwYCCYu428T5eoEoFLj_RlP__XXMGyPf3uU1RdjGG4es7r42Rg-Ivky3bU4R4MDcjiqSZFrmxfKWHrdFnM-ygOwdh7mlGgjeECg9oOE9Qk?purpose=inline" alt="Photos of Beams of Sunlight Bouncing Around a Room | PetaPixel">
+            <div class="img-caption">Photos of Beams of Sunlight Bouncing Around a Room | PetaPixel</div>
+          </div><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[Energía termosolar: el material para hacerla más eficiente y gestionable](https://images.openai.com/static-rsc-4/UaFoOMpLb4drZmSyITObXqZrxFgEX6D-RAkp2mwY0NHDrWPizeSMWOAclKTHWrA_EtNla3672u26SwBsIuJrJR7luvPC7VDD3pt47E3LiNMbPTFyrzKjCJLAwuSApJZASzTMIXropuvVE8BZ9DyVuKyHEuKbLj5S119Db1-ChEk?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/UaFoOMpLb4drZmSyITObXqZrxFgEX6D-RAkp2mwY0NHDrWPizeSMWOAclKTHWrA_EtNla3672u26SwBsIuJrJR7luvPC7VDD3pt47E3LiNMbPTFyrzKjCJLAwuSApJZASzTMIXropuvVE8BZ9DyVuKyHEuKbLj5S119Db1-ChEk?purpose=inline" alt="Energía termosolar: el material para hacerla más eficiente y gestionable">
+            <div class="img-caption">Energía termosolar: el material para hacerla más eficiente y gestionable</div>
+          </div><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[Pemantulan Cahaya: Pengertian, Hukum, dan Jenisnya](https://images.openai.com/static-rsc-4/gri9_MTipeXfnxJBzk-EkTYB3Allx8tzdGF7YGg-stQOHSDB4KxlFxPfUJZGqSnZqixbX-VyErZAB5MQSTcvELhDr-isoDCTwwl9I9igREJj7S6QP6x4w-N6pjObCScxqs47kF_O1oulnhFRUy749w7Cg1hHu8NI8Nr-fCbquyM?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/gri9_MTipeXfnxJBzk-EkTYB3Allx8tzdGF7YGg-stQOHSDB4KxlFxPfUJZGqSnZqixbX-VyErZAB5MQSTcvELhDr-isoDCTwwl9I9igREJj7S6QP6x4w-N6pjObCScxqs47kF_O1oulnhFRUy749w7Cg1hHu8NI8Nr-fCbquyM?purpose=inline" alt="Pemantulan Cahaya: Pengertian, Hukum, dan Jenisnya">
+            <div class="img-caption">Pemantulan Cahaya: Pengertian, Hukum, dan Jenisnya</div>
+          </div></div><h3 class="reveal-item" data-md-line="152" id="heading-21"><strong>19. Chữ ngược trên xe cứu thương</strong></h3>
+<div class="img-grid reveal-item"><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[¿Te has fijado? Esta es la razón por la que las ambulancias llevan su nombre escrito al revés - El Sol del Centro | Noticias Locales, Policiacas, sobre México, Aguascalientes y el Mundo](https://images.openai.com/static-rsc-4/i8_lSfBgIcNMHUmwarL2_DTG1eBbQSxsmozvXPsC2CY_neB7mLDynzZoWgTv3q-dvMqe0kwJQNHa9dzF3HqykSUgIIZXI8RGDQQKwmtIMinfQGomqDqrDBIHrsZE_y7M1wr-47fxvGW-Q1Q0fCsK128Rl4Lyo7vXya1wxmOYnpw?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/i8_lSfBgIcNMHUmwarL2_DTG1eBbQSxsmozvXPsC2CY_neB7mLDynzZoWgTv3q-dvMqe0kwJQNHa9dzF3HqykSUgIIZXI8RGDQQKwmtIMinfQGomqDqrDBIHrsZE_y7M1wr-47fxvGW-Q1Q0fCsK128Rl4Lyo7vXya1wxmOYnpw?purpose=inline" alt="¿Te has fijado? Esta es la razón por la que las ambulancias llevan su nombre escrito al revés - El Sol del Centro | Noticias Locales, Policiacas, sobre México, Aguascalientes y el Mundo">
+            <div class="img-caption">¿Te has fijado? Esta es la razón por la que las ambulancias llevan su nombre escrito al revés - El Sol del Centro | Noticias Locales, Policiacas, sobre México, Aguascalientes y el Mundo</div>
+          </div><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[Lateral inversion — lesson. Science CBSE, Class 7.](https://images.openai.com/static-rsc-4/usiyuY4sOtGSG4zrW5Gd_W-mvO2hpBouaZjpkSWlPB4GHmds7T7YbuPtLiSQr1QxNMGheKE5CvePy4OLpR0u8nbP1rea1-fsf2v49b91SICv1aNHh-NlyVCejZxO_sMQ5bFQmBBf8q1AH75KvOUksHaXOke36kXI3LG0jWGEIxc?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/usiyuY4sOtGSG4zrW5Gd_W-mvO2hpBouaZjpkSWlPB4GHmds7T7YbuPtLiSQr1QxNMGheKE5CvePy4OLpR0u8nbP1rea1-fsf2v49b91SICv1aNHh-NlyVCejZxO_sMQ5bFQmBBf8q1AH75KvOUksHaXOke36kXI3LG0jWGEIxc?purpose=inline" alt="Lateral inversion — lesson. Science CBSE, Class 7.">
+            <div class="img-caption">Lateral inversion — lesson. Science CBSE, Class 7.</div>
+          </div><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[Why “AMBULANCE” Is Written Backwards on the Hood | by Chaitanya Allu | Readers Club | Jun, 2026 | Medium](https://images.openai.com/static-rsc-4/6S1lrsM6Tm3oKnBBaN8s9E-_12k33BbwKOsFuyi1vTpUP_U_WOPd9onBDlBZhxFT8If1qYV1utSrLGsWTG3SPeZfAvYPb4AIsJ9SxktFAZN93PlYe5IdHX8sOO2jeVtBuO3kffkkkp3yIdmuqs2WmX5wnrp-7sH9ITpO5gS2dNw?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/6S1lrsM6Tm3oKnBBaN8s9E-_12k33BbwKOsFuyi1vTpUP_U_WOPd9onBDlBZhxFT8If1qYV1utSrLGsWTG3SPeZfAvYPb4AIsJ9SxktFAZN93PlYe5IdHX8sOO2jeVtBuO3kffkkkp3yIdmuqs2WmX5wnrp-7sH9ITpO5gS2dNw?purpose=inline" alt="Why “AMBULANCE” Is Written Backwards on the Hood | by Chaitanya Allu | Readers Club | Jun, 2026 | Medium">
+            <div class="img-caption">Why “AMBULANCE” Is Written Backwards on the Hood | by Chaitanya Allu | Readers Club | Jun, 2026 | Medium</div>
+          </div></div><h3 class="reveal-item" data-md-line="160" id="heading-22"><strong>20. Gương trong tiệm tóc, trang điểm và thời trang</strong></h3>
+<div class="img-grid reveal-item"><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[Barbería y peluquería en Vinaròs | Serveis Actius](https://images.openai.com/static-rsc-4/9nMt3il1gHRhVWnhJhSITHEnww2o4aXLLK4CeP7cLhfcZqWAwlkHA1VovlYqYTejaQSmlodoibAfdFH2tdSA-LPOOJhq2P4BkW9FQPoeJ5RCafpty4Az9wrUNdMi5Elf07jZO32kAb44i9A6FPc6KNFR3qBuS24w9YZuAr9zG54?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/9nMt3il1gHRhVWnhJhSITHEnww2o4aXLLK4CeP7cLhfcZqWAwlkHA1VovlYqYTejaQSmlodoibAfdFH2tdSA-LPOOJhq2P4BkW9FQPoeJ5RCafpty4Az9wrUNdMi5Elf07jZO32kAb44i9A6FPc6KNFR3qBuS24w9YZuAr9zG54?purpose=inline" alt="Barbería y peluquería en Vinaròs | Serveis Actius">
+            <div class="img-caption">Barbería y peluquería en Vinaròs | Serveis Actius</div>
+          </div><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[Jugendzimmer für Mädchen](https://images.openai.com/static-rsc-4/oSJSmD0SMT8FwmlER6YxZ16iVF1Vi7FeLprGHNmLXIMB_Zj0KimaoXzNFDt3K6oyTLCMnamaZx4geQL92QR5fvLlxJ4J0tUJNeMluY0VWSSDcRmbVwVQqStZvWJeOK-N2vADjmEGeCYUg65__2isw71Jn4ke5GIjuAAtVLlFM1I?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/oSJSmD0SMT8FwmlER6YxZ16iVF1Vi7FeLprGHNmLXIMB_Zj0KimaoXzNFDt3K6oyTLCMnamaZx4geQL92QR5fvLlxJ4J0tUJNeMluY0VWSSDcRmbVwVQqStZvWJeOK-N2vADjmEGeCYUg65__2isw71Jn4ke5GIjuAAtVLlFM1I?purpose=inline" alt="Jugendzimmer für Mädchen">
+            <div class="img-caption">Jugendzimmer für Mädchen</div>
+          </div><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[Espelho Lopazzi Retangular Corpo Inteiro 170x70cm Com Suporte de Chão Moldura Alumínio Pinterest | Shopee Brasil](https://images.openai.com/static-rsc-4/_JhtXnNGzZYby3Lpbczz_zD8XlXmKBvtM5KzG0rCRvWHx4UfrfeJzhKTOCeG0byRkfIvioCwsE5JukkmsdEq_pU4DlYl-506rwEb87V2vqZNXjzNVb21sXVgfXvQjGPWBbf1YD8b95ljM639xkzKeapWLklGZIjb18x-kLgmcDE?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/_JhtXnNGzZYby3Lpbczz_zD8XlXmKBvtM5KzG0rCRvWHx4UfrfeJzhKTOCeG0byRkfIvioCwsE5JukkmsdEq_pU4DlYl-506rwEb87V2vqZNXjzNVb21sXVgfXvQjGPWBbf1YD8b95ljM639xkzKeapWLklGZIjb18x-kLgmcDE?purpose=inline" alt="Espelho Lopazzi Retangular Corpo Inteiro 170x70cm Com Suporte de Chão Moldura Alumínio Pinterest | Shopee Brasil">
+            <div class="img-caption">Espelho Lopazzi Retangular Corpo Inteiro 170x70cm Com Suporte de Chão Moldura Alumínio Pinterest | Shopee Brasil</div>
+          </div></div><h3 class="reveal-item" data-md-line="168" id="heading-23"><strong>21. Kính tiềm vọng</strong></h3>
+<div class="img-grid reveal-item"><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[Images Formed by a Plane Mirror - Characteristics, Uses and Periscope - CBSE Tuts](https://images.openai.com/static-rsc-4/B1-7ItCwhSGvQ873gef4O018S0GrrspOyqsm2R_NAyQG5lC4hdaUyH5RYBetJBNYpzhyeXokikr5ThGe3nU5FOgCodDHhRFJGgIBHyr7CXB5rtBif7ekIKMxjWnCM3Whmqiq73yCLmnjSsoYels3g4YgM0O3lu1rX-5pzyu-yWg?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/B1-7ItCwhSGvQ873gef4O018S0GrrspOyqsm2R_NAyQG5lC4hdaUyH5RYBetJBNYpzhyeXokikr5ThGe3nU5FOgCodDHhRFJGgIBHyr7CXB5rtBif7ekIKMxjWnCM3Whmqiq73yCLmnjSsoYels3g4YgM0O3lu1rX-5pzyu-yWg?purpose=inline" alt="Images Formed by a Plane Mirror - Characteristics, Uses and Periscope - CBSE Tuts">
+            <div class="img-caption">Images Formed by a Plane Mirror - Characteristics, Uses and Periscope - CBSE Tuts</div>
+          </div><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[How to Make a Functional Periscope for School Projects and Fun Activities | Galaxy](https://images.openai.com/static-rsc-4/LAT8NnN6aTLOdnKNeUH6QqDnSCrqgVx0DxyW6Gn1t8LPRKZE0MRmqdkz3QnN0zy0MQz2pWu0y_j79DcbL9ajzi-KsOkW_6VfVaAulLepeYqvsAn8WRiFKKc4t4VtF3bGfWyFfHnBMvEgo9U6M3P5OJQ5LAr4p5dhT2Wh_jR2V4Q?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/LAT8NnN6aTLOdnKNeUH6QqDnSCrqgVx0DxyW6Gn1t8LPRKZE0MRmqdkz3QnN0zy0MQz2pWu0y_j79DcbL9ajzi-KsOkW_6VfVaAulLepeYqvsAn8WRiFKKc4t4VtF3bGfWyFfHnBMvEgo9U6M3P5OJQ5LAr4p5dhT2Wh_jR2V4Q?purpose=inline" alt="How to Make a Functional Periscope for School Projects and Fun Activities | Galaxy">
+            <div class="img-caption">How to Make a Functional Periscope for School Projects and Fun Activities | Galaxy</div>
+          </div><div class="img-card">
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="[Periscope on the sea surface](https://images.openai.com/static-rsc-4/bwVd-2cM-2AMVXC3cv4M02-eOLuO_ZZT7wiXK0DElNf4J_bcyBeO8sjHJHW4l9rsenvsd8LkE1paveGPyx21KjhA2s9UkhVbAIDApBNQyAuZVYrXWnakPSgy-2KjZ3lPbighPy4gmi7vWQnL56hC92hPyC0x-xP7z85kx74A5QvXZ5DmtAq847T2eo4MdSEQ?purpose=inline)">✕</button>
+            <img src="https://images.openai.com/static-rsc-4/bwVd-2cM-2AMVXC3cv4M02-eOLuO_ZZT7wiXK0DElNf4J_bcyBeO8sjHJHW4l9rsenvsd8LkE1paveGPyx21KjhA2s9UkhVbAIDApBNQyAuZVYrXWnakPSgy-2KjZ3lPbighPy4gmi7vWQnL56hC92hPyC0x-xP7z85kx74A5QvXZ5DmtAq847T2eo4MdSEQ?purpose=inline" alt="Periscope on the sea surface">
+            <div class="img-caption">Periscope on the sea surface</div>
+          </div></div></section>
+</main>
+
+  <!-- Embedded Markdown Data Block -->
+  
+
+  <!-- Modal Import Markdown -->
+  
+
+  <!-- Modal Save Filename Prompt -->
+  <div id="save-modal" class="custom-modal">
+    <div class="modal-content" style="max-width: 450px;">
+      <h3>Lưu tệp bài giảng</h3>
+      <p style="font-size: 0.9rem; color: var(--text-muted);">Nhập tên tệp HTML muốn lưu:</p>
+      <input type="text" id="filename-input" value="bai-giang-lesson.html" style="width: 100%; padding: 10px; border-radius: 8px;">
+      <div class="modal-buttons">
+        <button class="btn" id="btn-close-save">Hủy</button>
+        <button class="btn btn-primary" id="btn-confirm-save">Lưu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Author Info & Donate -->
+  <div id="info-modal" class="custom-modal">
+    <div class="modal-content">
+      <h3>Thông tin tác giả &amp; Hỗ trợ</h3>
+      <div class="info-box">
+        <p><strong>Tác giả:</strong> Icarus</p>
+        <p><strong>Email:</strong> kienspvl@gmail.com</p>
+        <p><strong>Điện thoại:</strong> 097 463 8794</p>
+        <hr style="margin: 12px 0; border: none; border-top: 1px solid var(--border-color);">
+        <p><strong>Ủng hộ nhà phát triển:</strong></p>
+        <p>Ngân hàng Techcombank</p>
+        <p>Số tài khoản: <strong>1903 2723 2240 12</strong></p>
+      </div>
+      <div class="modal-buttons">
+        <button class="btn btn-primary" id="btn-close-info">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Shortcuts & Update History -->
+  <div id="shortcuts-modal" class="custom-modal">
+    <div class="modal-content">
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 8px;">
+        <h3 id="shortcuts-modal-title">⌨️ Hướng dẫn phím tắt</h3>
+        <button class="btn" id="btn-toggle-changelog" title="Xem lịch sử cập nhật (Key U)">🔄 Xem lịch sử cập nhật (U)</button>
+      </div>
+
+      <div id="shortcuts-view-content">
+        <table class="shortcut-table">
+          <thead>
+            <tr>
+              <th>Phím tắt</th>
+              <th>Chức năng</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><kbd>→</kbd> / <kbd>↓</kbd></td><td>Chuyển bước tiếp theo</td></tr>
+            <tr><td><kbd>←</kbd> / <kbd>↑</kbd></td><td>Quay lại bước trước</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>V</kbd></td><td>Dán và chèn ngay URL ảnh tại đúng đoạn văn bản đang bôi đen</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>Z</kbd></td><td>Hoàn tác (Undo) chèn/xóa ảnh</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>Y</kbd></td><td>Làm lại (Redo) chèn/xóa ảnh</td></tr>
+            <tr><td><kbd>Space</kbd></td><td>Xem ảnh ở mục hiện tại (hoặc mở trang chứa ảnh nếu là link nguồn)</td></tr>
+            <tr><td><kbd>P</kbd></td><td>Đọc lại (Replay) văn bản hiện tại</td></tr>
+            <tr><td><kbd>G</kbd></td><td>Mở/Đóng bảng phím tắt</td></tr>
+            <tr><td><kbd>U</kbd></td><td>Xem lịch sử cập nhật chương trình</td></tr>
+            <tr><td><kbd>I</kbd></td><td>Mở thông tin tác giả</td></tr>
+            <tr><td><kbd>M</kbd></td><td>Bật/Tắt tiếng (Mute)</td></tr>
+            <tr><td><kbd>+</kbd> / <kbd>-</kbd></td><td>Tăng / Giảm cỡ chữ toàn trang</td></tr>
+            <tr><td><kbd>H</kbd></td><td>Ẩn/Hiện thanh điều khiển (HUD)</td></tr>
+            <tr><td><kbd>Esc</kbd></td><td>Đóng các bảng modal / lightbox</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div id="changelog-view-content" style="display: none;">
+        <div class="info-box" style="max-height: 350px; overflow-y: auto;">
+          <p><strong>v3.10 (Hiện tại):</strong> Ẩn hoàn toàn nút <code>📂 Import</code> và hộp thoại nhập liệu bằng <code>textarea</code> trên các tệp được xuất ra từ chức năng <strong>Save As / Lưu</strong>.</p>
+          <hr style="margin: 8px 0; border: none; border-top: 1px solid var(--border-color);">
+          <p><strong>v3.9:</strong> Hiển thị email và số điện thoại tác giả trên header (<code>kienspvl@gmail.com - 097 463 87 94</code>) và thu gọn nút chế độ hiển thị thành <code>Expand</code>.</p>
+          <hr style="margin: 8px 0; border: none; border-top: 1px solid var(--border-color);">
+          <p><strong>v3.8:</strong> Sửa triệt để lỗi ảnh chèn bị nhảy sai vị trí hoặc nhảy lên phần trên cùng bằng cách khóa trực tiếp phần tử DOM được bôi đen và ánh xạ chỉ số dòng Markdown gốc (<code>data-md-line</code>) để chèn ngay bên dưới đoạn văn bản chứa từ được chọn.</p>
+          <hr style="margin: 8px 0; border: none; border-top: 1px solid var(--border-color);">
+          <p><strong>v3.7:</strong> Khi dán URL ảnh bằng <code>Ctrl + V</code> vào ô URL của popup bôi đen từ, hệ thống tự động nạp vào textarea và hiển thị tức thì mà không cần nhấn <code>Enter</code>.</p>
+          <hr style="margin: 8px 0; border: none; border-top: 1px solid var(--border-color);">
+          <p><strong>v3.6:</strong> Chèn/xóa ảnh và Undo/Redo (<code>Ctrl+Z</code> / <code>Ctrl+Y</code>) cập nhật đồng thời textarea và hiển thị tức thời mà không gọi lại <code>renderMarkdown</code> hay reset vị trí đọc; bỏ nút đọc khỏi popup bôi đen từ.</p>
+          <hr style="margin: 8px 0; border: none; border-top: 1px solid var(--border-color);">
+          <p><strong>v3.5:</strong> Bổ sung tính năng hoàn tác (<code>Ctrl + Z</code>) và làm lại (<code>Ctrl + Y</code> / <code>Ctrl + Shift + Z</code>) cho các thao tác chèn URL ảnh và xóa ảnh.</p>
+          <hr style="margin: 8px 0; border: none; border-top: 1px solid var(--border-color);">
+          <p><strong>v3.4:</strong> Bỏ nút chèn URL thừa trong popup, thao tác nhập URL và nhấn <code>Enter</code> chèn ảnh trực tiếp; tối ưu thao tác xóa ảnh cập nhật tức thời trên giao diện mà không làm nhảy trang về đầu.</p>
+          <hr style="margin: 8px 0; border: none; border-top: 1px solid var(--border-color);">
+          <p><strong>v3.3:</strong> Thêm nút xóa (dấu <code>✕</code>) khi rê chuột vào ảnh để xóa ảnh và tự động loại bỏ dòng URL tương ứng trong văn bản gốc; bổ sung ô nhập URL ảnh trực tiếp từ bảng popup khi bôi đen văn bản; tự động lưu và đồng bộ dữ liệu với <code>localStorage</code>.</p>
+        </div>
+      </div>
+
+      <div class="modal-buttons">
+        <button class="btn btn-primary" id="btn-close-shortcuts">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation Bar (Glassmorphic) -->
+  <div id="bottom-nav">
+    <button id="btn-prev" title="Bước trước (Key Left)">◀ Trước</button>
+    <span id="step-counter">Tất cả (46)</span>
+    <button id="btn-next" title="Bước tiếp theo (Key Right)">Tiếp ▶</button>
+    <button id="btn-reset" title="Chạy lại từ đầu">↺ Đầu</button>
+  </div>
+
+  <!-- Lightbox Modal -->
+  <div id="lightbox" class="">
+    <button id="lightbox-close" title="Đóng (Esc)">✕</button>
+    <button class="lightbox-nav" id="lb-prev" title="Ảnh trước">❮</button>
+    <img id="lightbox-img" src="https://images.openai.com/static-rsc-4/dDZHOcEx7kpZ_Mr7uQsgv_0rAi1L7QAGGsn8Z8Z3FqsLNmHcyHrpK36kBhd38AFuMzhPVNVyWBcdvKJCpwfCUL0mCZDTv-InzYy8Sic0eC-bf96hsG_q9hZAazAikaLe2xRGx6nBnN5MhWLmO_KFeFAoAUbtcCLE7ennO0ISbqc?purpose=inline" alt="">
+    <div id="lightbox-caption">Lentille optique - Définitions - Techno-Science</div>
+    <button class="lightbox-nav" id="lb-next" title="Ảnh sau">❯</button>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const body = document.body;
+      let revealItems = Array.from(document.querySelectorAll('.reveal-item'));
+      const modeToggle = document.getElementById('mode-toggle');
+      const captionToggle = document.getElementById('caption-toggle');
+      const muteToggle = document.getElementById('mute-toggle');
+      const speechSpeedSelect = document.getElementById('speech-speed');
+      const stepCounter = document.getElementById('step-counter');
+      const progressBar = document.getElementById('progress-bar');
+      const btnNext = document.getElementById('btn-next');
+      const btnPrev = document.getElementById('btn-prev');
+      const btnReset = document.getElementById('btn-reset');
+      const btnFontInc = document.getElementById('btn-font-inc');
+      const btnFontDec = document.getElementById('btn-font-dec');
+      const fontSizeLabel = document.getElementById('font-size-label');
+      const btnHud = document.getElementById('btn-hud');
+      const btnToc = document.getElementById('btn-toc');
+      const tocDrawer = document.getElementById('toc-drawer');
+      const tocList = document.getElementById('toc-list');
+      const selectionPopup = document.getElementById('selection-popup');
+
+      // Popup buttons & inputs
+      const popupGoogleImg = document.getElementById('popup-google-img');
+      const popupGif = document.getElementById('popup-gif');
+      const popupGoogleSearch = document.getElementById('popup-google-search');
+      const popupYoutube = document.getElementById('popup-youtube');
+      const popupUrlInput = document.getElementById('popup-url-input');
+
+      // Modal elements (may be null in Save As exported files)
+      const btnImportModal = document.getElementById('btn-import-modal');
+      const importModal = document.getElementById('import-modal');
+      const btnCloseModal = document.getElementById('btn-close-modal');
+      const btnConfirmImport = document.getElementById('btn-confirm-import');
+      const btnQuickSave = document.getElementById('btn-quick-save');
+      const markdownInput = document.getElementById('markdown-input');
+      const btnSave = document.getElementById('btn-save');
+
+      // Save Modal elements
+      const saveModal = document.getElementById('save-modal');
+      const btnCloseSave = document.getElementById('btn-close-save');
+      const btnConfirmSave = document.getElementById('btn-confirm-save');
+      const filenameInput = document.getElementById('filename-input');
+
+      // Prompt generator elements
+      const promptTopicInput = document.getElementById('prompt-topic-input');
+      const promptWordInput = document.getElementById('prompt-word-input');
+      const btnCopyPrompt = document.getElementById('btn-copy-prompt');
+
+      // Info Modal elements
+      const btnInfoModal = document.getElementById('btn-info-modal');
+      const infoModal = document.getElementById('info-modal');
+      const btnCloseInfo = document.getElementById('btn-close-info');
+
+      // Shortcuts & Changelog Modal elements
+      const btnShortcutsModal = document.getElementById('btn-shortcuts-modal');
+      const shortcutsModal = document.getElementById('shortcuts-modal');
+      const btnCloseShortcuts = document.getElementById('btn-close-shortcuts');
+      const btnToggleChangelog = document.getElementById('btn-toggle-changelog');
+      const shortcutsViewContent = document.getElementById('shortcuts-view-content');
+      const changelogViewContent = document.getElementById('changelog-view-content');
+      const shortcutsModalTitle = document.getElementById('shortcuts-modal-title');
+
+      // Lightbox elements
+      const lightbox = document.getElementById('lightbox');
+      const lightboxImg = document.getElementById('lightbox-img');
+      const lightboxCaption = document.getElementById('lightbox-caption');
+      const lightboxClose = document.getElementById('lightbox-close');
+      const lbPrev = document.getElementById('lb-prev');
+      const lbNext = document.getElementById('lb-next');
+
+      let currentIndex = 0;
+      let isShowAll = false;
+      let currentFontSize = 1.25;
+      const MIN_FONT = 1.2;
+      const MAX_FONT = 2.6;
+      let rawMarkdownStorage = "";
+      let selectedTextCache = "";
+      let selectedAnchorElement = null;
+      let selectedMdLineIndex = -1;
+      let currentImgIdx = 0;
+
+      // Undo / Redo history stacks
+      let historyStack = [];
+      let redoStack = [];
+
+      function syncMarkdownState(newMarkdown) {
+        rawMarkdownStorage = newMarkdown;
+        if (markdownInput) {
+          markdownInput.value = rawMarkdownStorage;
+        }
+        localStorage.setItem('lesson_viewer_markdown', rawMarkdownStorage);
+      }
+
+      function refreshRevealItemsPreservingProgress() {
+        const prevActiveEl = revealItems[currentIndex] || null;
+        revealItems = Array.from(document.querySelectorAll('.reveal-item'));
+        if (revealItems.length === 0) {
+          currentIndex = 0;
+          return;
+        }
+        if (prevActiveEl && document.body.contains(prevActiveEl)) {
+          const foundIdx = revealItems.indexOf(prevActiveEl);
+          if (foundIdx !== -1) {
+            currentIndex = foundIdx;
+          } else {
+            currentIndex = Math.min(currentIndex, revealItems.length - 1);
+          }
+        } else {
+          currentIndex = Math.min(currentIndex, revealItems.length - 1);
+        }
+      }
+
+      function parseImageMarkdownLine(rawLine) {
+        const match = String(rawLine).trim().match(/^!?\[([^\]]+)\]\(([^)]+)\)$/);
+        if (!match) return null;
+        return { alt: match[1], url: match[2], rawLine: String(rawLine).trim() };
+      }
+
+      function createImageCardElement(rawLine, alt, url) {
+        const inspected = inspectImageUrl(url);
+        const safeUrl = escapeHtmlAttr(inspected.url);
+        const safeAlt = escapeHtmlAttr(alt);
+        const rawLineAttr = escapeHtmlAttr(rawLine);
+
+        const card = document.createElement('div');
+        if (inspected.isExternalPage) {
+          let hostname = '';
+          try {
+            hostname = new URL(inspected.url).hostname;
+          } catch (e) {
+            hostname = inspected.url;
+          }
+          card.className = 'img-card external-source-card';
+          card.title = `Mở trang chứa ảnh trong cửa sổ mới: ${safeUrl}`;
+          card.innerHTML = `
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="${rawLineAttr}">✕</button>
+            <a class="external-source-link" href="${safeUrl}" target="_blank" rel="noopener noreferrer">
+              <span class="external-source-icon">🔗🖼️</span>
+              <span class="external-source-badge">Mở trang chứa ảnh ↗</span>
+              <div class="img-caption" style="font-style: normal; font-weight: 600; color: var(--primary-dark);">${alt}</div>
+              <span class="external-source-domain">${escapeHtmlAttr(hostname)}</span>
+            </a>
+          `;
+        } else {
+          card.className = 'img-card';
+          card.innerHTML = `
+            <button class="delete-img-btn" title="Xóa ảnh và URL trong văn bản" data-raw-line="${rawLineAttr}">✕</button>
+            <img src="${safeUrl}" alt="${safeAlt}">
+            <div class="img-caption">${alt}</div>
+          `;
+        }
+        return card;
+      }
+
+      function resolveSelectionAnchorBlock(node) {
+        const mainContainer = document.getElementById('lesson-content');
+        if (!mainContainer || !node) return null;
+        let el = node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+        if (!el || !mainContainer.contains(el)) return null;
+
+        const blockEl = el.closest('p, ul, ol, h1, h2, h3, h4, .table-container, .formula-box, .hero-meta, .subtitle, .callout, .callout-warn');
+        if (blockEl && mainContainer.contains(blockEl)) {
+          return blockEl;
+        }
+        return null;
+      }
+
+      function getMarkdownInsertLineIndex(anchorEl, rawMd) {
+        const lines = rawMd.split('\n');
+        if (!anchorEl) return lines.length;
+
+        const lineEndAttr = anchorEl.getAttribute('data-md-line-end');
+        const lineAttr = anchorEl.getAttribute('data-md-line');
+        const targetLineStr = lineEndAttr !== null ? lineEndAttr : lineAttr;
+
+        if (targetLineStr !== null) {
+          const parsedIdx = parseInt(targetLineStr, 10);
+          if (!isNaN(parsedIdx) && parsedIdx >= 0 && parsedIdx < lines.length) {
+            let insertAt = parsedIdx + 1;
+            while (insertAt < lines.length && /^!?\[([^\]]+)\]\(([^)]+)\)$/.test(lines[insertAt].trim())) {
+              insertAt++;
+            }
+            return insertAt;
+          }
+        }
+
+        const blockText = (anchorEl.innerText || anchorEl.textContent || '').replace(/\s+/g, ' ').trim();
+        if (blockText) {
+          for (let i = 0; i < lines.length; i++) {
+            const strippedLine = lines[i]
+              .replace(/^#{1,6}\s+/, '')
+              .replace(/^[-*]\s+/, '')
+              .replace(/^\d+\.\s+/, '')
+              .replace(/\*\*(.+?)\*\*/g, '$1')
+              .replace(/\*(.+?)\*/g, '$1')
+              .replace(/`([^`]+)`/g, '$1')
+              .replace(/\s+/g, ' ')
+              .trim();
+            if (strippedLine && (strippedLine === blockText || blockText.includes(strippedLine))) {
+              let insertAt = i + 1;
+              while (insertAt < lines.length && /^!?\[([^\]]+)\]\(([^)]+)\)$/.test(lines[insertAt].trim())) {
+                insertAt++;
+              }
+              return insertAt;
+            }
+          }
+        }
+
+        return lines.length;
+      }
+
+      function shiftDomMarkdownLineIndices(fromLineIdx, delta) {
+        const mainContainer = document.getElementById('lesson-content');
+        if (!mainContainer || delta === 0) return;
+        mainContainer.querySelectorAll('[data-md-line]').forEach(el => {
+          const val = parseInt(el.getAttribute('data-md-line'), 10);
+          if (!isNaN(val) && val >= fromLineIdx) {
+            el.setAttribute('data-md-line', String(val + delta));
+          }
+        });
+        mainContainer.querySelectorAll('[data-md-line-end]').forEach(el => {
+          const val = parseInt(el.getAttribute('data-md-line-end'), 10);
+          if (!isNaN(val) && val >= fromLineIdx) {
+            el.setAttribute('data-md-line-end', String(val + delta));
+          }
+        });
+      }
+
+      function insertImageIntoDOM(rawLine, alt, url, anchorEl = null) {
+        const mainContainer = document.getElementById('lesson-content');
+        if (!mainContainer) return;
+
+        const existingBtn = Array.from(mainContainer.querySelectorAll('.delete-img-btn')).find(
+          btn => btn.getAttribute('data-raw-line') === rawLine
+        );
+        if (existingBtn) {
+          refreshRevealItemsPreservingProgress();
+          updateUI();
+          return;
+        }
+
+        const card = createImageCardElement(rawLine, alt, url);
+
+        if (anchorEl && anchorEl.parentNode && mainContainer.contains(anchorEl)) {
+          const nextSib = anchorEl.nextElementSibling;
+          if (nextSib && nextSib.classList.contains('img-grid')) {
+            nextSib.appendChild(card);
+          } else {
+            const grid = document.createElement('div');
+            grid.className = 'img-grid reveal-item';
+            grid.appendChild(card);
+            anchorEl.parentNode.insertBefore(grid, anchorEl.nextSibling);
+          }
+        } else {
+          const sections = mainContainer.querySelectorAll('section.lesson-section');
+          const targetContainer = sections.length > 0 ? sections[sections.length - 1] : mainContainer;
+          const existingGrids = targetContainer.querySelectorAll('.img-grid');
+          if (existingGrids.length > 0) {
+            existingGrids[existingGrids.length - 1].appendChild(card);
+          } else {
+            const grid = document.createElement('div');
+            grid.className = 'img-grid reveal-item';
+            grid.appendChild(card);
+            targetContainer.appendChild(grid);
+          }
+        }
+
+        refreshRevealItemsPreservingProgress();
+        updateUI();
+      }
+
+      function removeImageFromDOM(rawLine) {
+        const mainContainer = document.getElementById('lesson-content');
+        if (!mainContainer) return;
+
+        const btn = Array.from(mainContainer.querySelectorAll('.delete-img-btn')).find(
+          b => b.getAttribute('data-raw-line') === rawLine
+        );
+        if (!btn) return;
+
+        const imgCard = btn.closest('.img-card');
+        if (imgCard) {
+          const imgGrid = imgCard.closest('.img-grid');
+          imgCard.remove();
+          if (imgGrid && imgGrid.querySelectorAll('.img-card').length === 0) {
+            imgGrid.remove();
+          }
+        }
+
+        refreshRevealItemsPreservingProgress();
+        updateUI();
+      }
+
+      function applyOperationToDOM(op, isUndo) {
+        if (!op) return;
+        if (op.type === 'insert') {
+          if (isUndo) {
+            removeImageFromDOM(op.rawLine);
+            if (typeof op.insertedLineIdx === 'number') {
+              shiftDomMarkdownLineIndices(op.insertedLineIdx + 1, -1);
+            }
+          } else {
+            if (typeof op.insertedLineIdx === 'number') {
+              shiftDomMarkdownLineIndices(op.insertedLineIdx, 1);
+            }
+            insertImageIntoDOM(op.rawLine, op.alt, op.url, op.anchorEl);
+          }
+        } else if (op.type === 'delete') {
+          if (isUndo) {
+            if (typeof op.deletedLineIdx === 'number' && op.deletedLineIdx >= 0) {
+              shiftDomMarkdownLineIndices(op.deletedLineIdx, 1);
+            }
+            insertImageIntoDOM(op.rawLine, op.alt, op.url, op.anchorEl);
+          } else {
+            removeImageFromDOM(op.rawLine);
+            if (typeof op.deletedLineIdx === 'number' && op.deletedLineIdx >= 0) {
+              shiftDomMarkdownLineIndices(op.deletedLineIdx + 1, -1);
+            }
+          }
+        }
+      }
+
+      function pushHistoryOperation(op) {
+        historyStack.push(op);
+        redoStack = [];
+      }
+
+      function undoAction() {
+        if (historyStack.length > 0) {
+          const op = historyStack.pop();
+          redoStack.push(op);
+          syncMarkdownState(op.prevMarkdown);
+          applyOperationToDOM(op, true);
+        }
+      }
+
+      function redoAction() {
+        if (redoStack.length > 0) {
+          const op = redoStack.pop();
+          historyStack.push(op);
+          syncMarkdownState(op.nextMarkdown);
+          applyOperationToDOM(op, false);
+        }
+      }
+
+      const DEFAULT_SAMPLE_MARKDOWN = `# CÁC VÒNG CUNG DÃY NÚI Ở PHÍA BẮC VIỆT NAM
+Đặc điểm địa hình vùng núi Đông Bắc và Tây Bắc
+- Vùng núi Đông Bắc tập trung các dãy núi hình vòng cung lớn hướng về phía Đông và Đông Nam.
+- Các cánh cung lớn tiêu biểu: Sông Gâm, Ngân Sơn, Bắc Sơn, Đông Triều.
+
+## 1. Cánh cung Sông Gâm
+- Là cánh cung nằm ở phía Tây, bao bọc lấy thung lũng sông Gâm.
+- Địa hình hiểm trở, cấu tạo chủ yếu bằng đá vôi và đá granit.
+- **English keywords**: Sông Gâm arc, limestone mountains.
+
+### 1.1. Đặc điểm địa chất
+#### 1.1.1. Cấu tạo đá trầm tích và biến chất
+- Hệ thống núi đá vôi cổ phân bố dọc hai bờ sông Gâm.
+
+## 2. Cánh cung Ngân Sơn
+- Nằm nối tiếp phía Đông cánh cung Sông Gâm.
+- Nơi bắt nguồn của nhiều hệ thống suối và sông nhỏ đổ về phía hạ lưu.
+- **English keywords**: Ngân Sơn arc, watershed region.
+
+## 3. Công thức minh họa KaTeX / LaTeX
+- Tích phân xác định có cận dưới và khoảng trắng \`\\,\`: $\\int_{a}^{b} f(x)\\,dx = F(b) - F(a)$
+$$I = \int_{0}^{\pi} \sin(x)\,dx = \Big[-\cos(x)\Big]_{0}^{\pi} = 2$$
+
+| Tên cánh cung | Hướng chính | Đặc điểm khoáng sản |
+|---|---|---|
+| Sông Gâm | Vòng cung | Đá vôi, kim loại màu |
+| Ngân Sơn | Vòng cung | Sắt, vật liệu xây dựng |
+| Bắc Sơn | Vòng cung | Đá vôi, nông nghiệp |
+| Đông Triều | Vòng cung | Than đá |`.trim();
+
+      const embeddedScriptTag = document.getElementById('embedded-markdown-data');
+      let initialMarkdown = '';
+      const isSavedFile = body.classList.contains('is-saved-file');
+      const localSaved = localStorage.getItem('lesson_viewer_markdown');
+
+      if (embeddedScriptTag) {
+        const embeddedText = embeddedScriptTag.textContent.trim();
+        if (isSavedFile && embeddedText) {
+          initialMarkdown = embeddedText;
+        } else if (!embeddedText || embeddedText === DEFAULT_SAMPLE_MARKDOWN || embeddedText.includes("CÁC VÒNG CUNG DÃY NÚI Ở PHÍA BẮC VIỆT NAM")) {
+          if (localSaved) {
+            initialMarkdown = localSaved;
+          } else {
+            initialMarkdown = embeddedText || DEFAULT_SAMPLE_MARKDOWN;
+          }
+        } else {
+          initialMarkdown = embeddedText;
+        }
+      } else {
+        initialMarkdown = localSaved || DEFAULT_SAMPLE_MARKDOWN;
+      }
+
+      rawMarkdownStorage = initialMarkdown;
+      if (markdownInput) {
+        markdownInput.value = rawMarkdownStorage;
+      }
+      renderMarkdown(rawMarkdownStorage);
+
+      function slugifyFilename(text) {
+        if (!text || !text.trim()) return 'bai-giang-lesson.html';
+        const slug = text
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/đ/g, 'd')
+          .replace(/Đ/g, 'D')
+          .toLowerCase()
+          .trim()
+          .replace(/[^a-z0-9\s-]/g, '')
+          .replace(/\s+/g, '-')
+          .replace(/-+/g, '-');
+        return (slug || 'bai-giang-lesson') + '.html';
+      }
+
+      function inspectImageUrl(rawUrl) {
+        let url = rawUrl.trim();
+        let hasChatGptUtm = false;
+        let cleanUrl = url;
+
+        try {
+          const parsed = new URL(url);
+          if (parsed.searchParams.get('utm_source') === 'chatgpt.com') {
+            hasChatGptUtm = true;
+            parsed.searchParams.delete('utm_source');
+            cleanUrl = parsed.toString();
+          }
+        } catch (e) {
+          if (/([?&])utm_source=chatgpt\.com(&|$)/i.test(url)) {
+            hasChatGptUtm = true;
+            cleanUrl = url
+              .replace(/([?&])utm_source=chatgpt\.com(&|$)/i, (match, p1, p2) => {
+                if (p1 === '?' && p2 === '&') return '?';
+                if (p1 === '&' && p2 === '&') return '&';
+                return '';
+              })
+              .replace(/[?&]$/, '');
+          }
+        }
+
+        if (hasChatGptUtm) {
+          return { isExternalPage: true, url: cleanUrl };
+        }
+
+        try {
+          const parsed = new URL(cleanUrl);
+          if (parsed.hostname.endsWith('wikimedia.org') || parsed.hostname.endsWith('wikipedia.org')) {
+            const decodedPath = decodeURIComponent(parsed.pathname);
+            const fileMatch = decodedPath.match(/\/wiki\/(?:File|Tập_tin):(.+)$/i);
+            if (fileMatch && fileMatch[1]) {
+              const fileName = fileMatch[1].replace(/\s+/g, '_');
+              return {
+                isExternalPage: false,
+                url: `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(fileName)}`
+              };
+            }
+          }
+        } catch (e) {}
+
+        return { isExternalPage: false, url: cleanUrl };
+      }
+
+      function initTOC() {
+        tocList.innerHTML = '';
+        const headings = document.querySelectorAll('main h2, main h3, main h4');
+        headings.forEach((h, idx) => {
+          if (!h.id) h.id = 'heading-' + idx;
+          const li = document.createElement('li');
+          const a = document.createElement('a');
+          a.href = '#' + h.id;
+          a.textContent = h.textContent;
+          if (h.tagName === 'H3') {
+            a.style.paddingLeft = '22px';
+            a.style.fontSize = '0.88rem';
+          } else if (h.tagName === 'H4') {
+            a.style.paddingLeft = '36px';
+            a.style.fontSize = '0.84rem';
+            a.style.color = 'var(--text-muted)';
+          }
+          a.addEventListener('click', (e) => {
+            e.preventDefault();
+            const targetIdx = revealItems.indexOf(h);
+            if (!isShowAll && targetIdx !== -1 && targetIdx > currentIndex) {
+              revealUpTo(targetIdx, false);
+            }
+            h.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            tocDrawer.classList.remove('open');
+          });
+          li.appendChild(a);
+          tocList.appendChild(li);
+        });
+      }
+
+      initTOC();
+
+      btnToc.addEventListener('click', (e) => {
+        e.stopPropagation();
+        tocDrawer.classList.toggle('open');
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!tocDrawer.contains(e.target) && e.target !== btnToc) {
+          tocDrawer.classList.remove('open');
+        }
+      });
+
+      document.addEventListener('mouseup', (e) => {
+        if (selectionPopup.contains(e.target)) return;
+        const selection = window.getSelection();
+        const text = selection.toString().trim();
+        if (text.length > 0 && selection.rangeCount > 0) {
+          const range = selection.getRangeAt(0);
+          const anchorBlock = resolveSelectionAnchorBlock(range.commonAncestorContainer);
+          if (!anchorBlock) return;
+
+          selectedTextCache = text;
+          selectedAnchorElement = anchorBlock;
+          selectedMdLineIndex = getMarkdownInsertLineIndex(anchorBlock, rawMarkdownStorage);
+
+          const rect = range.getBoundingClientRect();
+          selectionPopup.style.top = (window.scrollY + rect.top - 55) + 'px';
+          selectionPopup.style.left = Math.max(12, window.scrollX + rect.left + (rect.width / 2) - 160) + 'px';
+          selectionPopup.classList.add('open');
+        } else {
+          selectionPopup.classList.remove('open');
+        }
+      });
+
+      document.addEventListener('mousedown', (e) => {
+        if (!selectionPopup.contains(e.target)) {
+          selectionPopup.classList.remove('open');
+        }
+      });
+
+      popupGoogleImg.addEventListener('click', () => {
+        if (selectedTextCache) {
+          window.open(`https://www.google.com/search?q=${encodeURIComponent(selectedTextCache)}&tbm=isch`, '_blank');
+        }
+      });
+
+      popupGif.addEventListener('click', () => {
+        if (selectedTextCache) {
+          window.open(`https://www.google.com/search?q=${encodeURIComponent(selectedTextCache + ' gif')}&tbm=isch`, '_blank');
+        }
+      });
+
+      popupGoogleSearch.addEventListener('click', () => {
+        if (selectedTextCache) {
+          window.open(`https://www.google.com/search?q=${encodeURIComponent(selectedTextCache)}`, '_blank');
+        }
+      });
+
+      popupYoutube.addEventListener('click', () => {
+        if (selectedTextCache) {
+          window.open(`https://www.youtube.com/results?search_query=${encodeURIComponent(selectedTextCache)}`, '_blank');
+        }
+      });
+
+      function handlePopupInsert(providedUrl = null) {
+        const url = (providedUrl !== null ? providedUrl : popupUrlInput.value).trim();
+        if (!url) {
+          alert('Vui lòng nhập URL ảnh!');
+          popupUrlInput.focus();
+          return;
+        }
+        const alt = selectedTextCache || 'Minh họa';
+        const imageMarkdown = `![${alt}](${url})`;
+        const prevMarkdown = rawMarkdownStorage;
+        const targetAnchorEl = selectedAnchorElement;
+
+        let lines = rawMarkdownStorage.split('\n');
+        let insertIdx = getMarkdownInsertLineIndex(targetAnchorEl, rawMarkdownStorage);
+        if (insertIdx < 0 || insertIdx > lines.length) {
+          insertIdx = lines.length;
+        }
+
+        lines.splice(insertIdx, 0, imageMarkdown);
+        const nextMarkdown = lines.join('\n');
+
+        shiftDomMarkdownLineIndices(insertIdx, 1);
+
+        pushHistoryOperation({
+          type: 'insert',
+          rawLine: imageMarkdown,
+          alt,
+          url,
+          anchorEl: targetAnchorEl,
+          insertedLineIdx: insertIdx,
+          prevMarkdown,
+          nextMarkdown
+        });
+
+        syncMarkdownState(nextMarkdown);
+        insertImageIntoDOM(imageMarkdown, alt, url, targetAnchorEl);
+
+        selectionPopup.classList.remove('open');
+        popupUrlInput.value = '';
+      }
+
+      popupUrlInput.addEventListener('paste', (e) => {
+        const pastedText = (e.clipboardData || window.clipboardData)?.getData('text');
+        if (pastedText && pastedText.trim()) {
+          e.preventDefault();
+          popupUrlInput.value = pastedText.trim();
+          handlePopupInsert(pastedText.trim());
+        } else {
+          setTimeout(() => {
+            if (popupUrlInput.value.trim()) {
+              handlePopupInsert(popupUrlInput.value.trim());
+            }
+          }, 0);
+        }
+      });
+
+      popupUrlInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          handlePopupInsert();
+        }
+      });
+
+      document.addEventListener('click', (e) => {
+        if (e.target.matches('.delete-img-btn')) {
+          e.stopPropagation();
+          e.preventDefault();
+          const rawLine = e.target.getAttribute('data-raw-line');
+          if (!rawLine) return;
+
+          const parsedImg = parseImageMarkdownLine(rawLine);
+          const imgCard = e.target.closest('.img-card');
+          const grid = imgCard ? imgCard.closest('.img-grid') : null;
+          const anchorEl = grid ? grid.previousElementSibling : null;
+
+          const prevMarkdown = rawMarkdownStorage;
+          let lines = rawMarkdownStorage.split('\n');
+          let lineIdx = -1;
+          for (let i = 0; i < lines.length; i++) {
+            if (lines[i].trim() === rawLine.trim()) {
+              lineIdx = i;
+              break;
+            }
+          }
+          if (lineIdx !== -1) {
+            lines.splice(lineIdx, 1);
+            shiftDomMarkdownLineIndices(lineIdx + 1, -1);
+          }
+          const nextMarkdown = lineIdx !== -1 ? lines.join('\n') : rawMarkdownStorage.replace(rawLine, '');
+
+          pushHistoryOperation({
+            type: 'delete',
+            rawLine,
+            alt: parsedImg ? parsedImg.alt : 'Minh họa',
+            url: parsedImg ? parsedImg.url : '',
+            anchorEl,
+            deletedLineIdx: lineIdx,
+            prevMarkdown,
+            nextMarkdown
+          });
+
+          syncMarkdownState(nextMarkdown);
+          removeImageFromDOM(rawLine);
+        }
+      });
+
+      if (btnImportModal && importModal) {
+        btnImportModal.addEventListener('click', () => {
+          if (markdownInput) markdownInput.value = rawMarkdownStorage;
+          importModal.classList.add('open');
+          setTimeout(() => {
+            if (promptTopicInput) {
+              promptTopicInput.focus();
+              promptTopicInput.select();
+            }
+          }, 100);
+        });
+      }
+
+      if (btnCloseModal && importModal) {
+        btnCloseModal.addEventListener('click', () => {
+          importModal.classList.remove('open');
+        });
+
+        importModal.addEventListener('click', (e) => {
+          if (e.target === importModal) importModal.classList.remove('open');
+        });
+      }
+
+      function openSaveModal(defaultName = "bai-giang-lesson.html") {
+        filenameInput.value = defaultName;
+        saveModal.classList.add('open');
+        setTimeout(() => {
+          filenameInput.focus();
+          filenameInput.select();
+        }, 100);
+      }
+
+      btnSave.addEventListener('click', () => {
+        openSaveModal("bai-giang-lesson.html");
+        btnSave.blur();
+      });
+
+      btnCloseSave.addEventListener('click', () => {
+        saveModal.classList.remove('open');
+      });
+
+      saveModal.addEventListener('click', (e) => {
+        if (e.target === saveModal) saveModal.classList.remove('open');
+      });
+
+      function executeSaveFile() {
+        let filename = filenameInput.value.trim() || 'bai-giang-lesson.html';
+        if (!filename.endsWith('.html')) filename += '.html';
+
+        if (importModal) importModal.classList.remove('open');
+        saveModal.classList.remove('open');
+        infoModal.classList.remove('open');
+        shortcutsModal.classList.remove('open');
+        tocDrawer.classList.remove('open');
+        selectionPopup.classList.remove('open');
+
+        let cloneDoc = document.documentElement.cloneNode(true);
+
+        // Mark exported Save As file & strip Import button + textarea modal
+        const clonedBody = cloneDoc.querySelector('body');
+        if (clonedBody) {
+          clonedBody.classList.add('is-saved-file');
+        }
+        const clonedImportBtn = cloneDoc.querySelector('#btn-import-modal');
+        if (clonedImportBtn) {
+          clonedImportBtn.remove();
+        }
+        const clonedImportModal = cloneDoc.querySelector('#import-modal');
+        if (clonedImportModal) {
+          clonedImportModal.remove();
+        }
+
+        const oldEmbedded = cloneDoc.querySelector('#embedded-markdown-data');
+        if (oldEmbedded) {
+          oldEmbedded.remove();
+        }
+
+        const newScript = document.createElement('script');
+        newScript.id = 'embedded-markdown-data';
+        newScript.type = 'text/markdown';
+        newScript.textContent = '\n' + rawMarkdownStorage + '\n';
+        if (clonedBody) {
+          clonedBody.appendChild(newScript);
+        }
+
+        const fullHTML = '<!DOCTYPE html>\n' + cloneDoc.outerHTML;
+
+        const blob = new Blob([fullHTML], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        saveModal.classList.remove('open');
+      }
+
+      btnConfirmSave.addEventListener('click', executeSaveFile);
+
+      filenameInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          executeSaveFile();
+        }
+      });
+
+      if (btnCopyPrompt) {
+        btnCopyPrompt.addEventListener('click', () => {
+          const topic = (promptTopicInput ? promptTopicInput.value.trim() : '') || 'chủ đề bài học';
+          const words = (promptWordInput ? promptWordInput.value.trim() : '') || '500';
+          const generatedPrompt = `Tạo bài giảng khoảng ${words} từ về chủ đề ${topic}, kèm nhiều ảnh minh họa cho từng mục, từng phần, phân cấp thông tin rõ ràng, in đậm từ khóa kèm từ khóa tiếng anh. Lưu ý không lấy những url ảnh mà phải thêm ?utm_source=chatgpt.com mới xem được. Lưu ý, chỉ lấy url dẫn trực tiếp tới ảnh, không chơi kiểu url dẫn tới web chứa ảnh mà không phải trực tiếp ảnh.`;
+
+          navigator.clipboard.writeText(generatedPrompt).then(() => {
+            const originalText = btnCopyPrompt.textContent;
+            btnCopyPrompt.textContent = '✅ Copied!';
+            setTimeout(() => {
+              btnCopyPrompt.textContent = originalText;
+            }, 2000);
+          }).catch(err => {
+            alert('Không thể copy prompt tự động!');
+          });
+        });
+      }
+
+      btnInfoModal.addEventListener('click', () => {
+        infoModal.classList.add('open');
+      });
+
+      btnCloseInfo.addEventListener('click', () => {
+        infoModal.classList.remove('open');
+      });
+
+      infoModal.addEventListener('click', (e) => {
+        if (e.target === infoModal) infoModal.classList.remove('open');
+      });
+
+      function openShortcutsModal(showChangelog = false) {
+        if (showChangelog) {
+          shortcutsViewContent.style.display = 'none';
+          changelogViewContent.style.display = 'block';
+          shortcutsModalTitle.textContent = '🔄 Lịch sử cập nhật';
+          btnToggleChangelog.textContent = '⌨️ Xem phím tắt (G)';
+        } else {
+          shortcutsViewContent.style.display = 'block';
+          changelogViewContent.style.display = 'none';
+          shortcutsModalTitle.textContent = '⌨️ Hướng dẫn phím tắt';
+          btnToggleChangelog.textContent = '🔄 Xem lịch sử cập nhật (U)';
+        }
+        shortcutsModal.classList.add('open');
+      }
+
+      btnShortcutsModal.addEventListener('click', () => {
+        openShortcutsModal(false);
+      });
+
+      btnCloseShortcuts.addEventListener('click', () => {
+        shortcutsModal.classList.remove('open');
+      });
+
+      shortcutsModal.addEventListener('click', (e) => {
+        if (e.target === shortcutsModal) shortcutsModal.classList.remove('open');
+      });
+
+      btnToggleChangelog.addEventListener('click', () => {
+        const isChangelogVisible = changelogViewContent.style.display === 'block';
+        openShortcutsModal(!isChangelogVisible);
+      });
+
+      captionToggle.addEventListener('change', (e) => {
+        if (e.target.checked) {
+          body.classList.remove('hide-captions');
+        } else {
+          body.classList.add('hide-captions');
+        }
+        e.target.blur();
+      });
+
+      muteToggle.addEventListener('change', (e) => {
+        if (!e.target.checked) {
+          stopSpeech();
+        } else {
+          speakCurrentItem();
+        }
+        e.target.blur();
+      });
+
+      speechSpeedSelect.addEventListener('change', (e) => {
+        e.target.blur();
+        if (muteToggle.checked) {
+          speakCurrentItem();
+        }
+      });
+
+      function sanitizeMathContent(rawMath) {
+        let cleaned = rawMath
+          .replace(/\\\\([()\[\],;:!])/g, '\\$1')
+          .replace(/\\\\([a-zA-Z]+)/g, '\\$1')
+          .replace(/\\_/g, '_')
+          .replace(/\\\*/g, '*')
+          .replace(/\\,\s*,+/g, '\\,');
+        return cleaned;
+      }
+
+      function protectMathExpressions(text) {
+        const mathStore = [];
+        const addPlaceholder = (raw, isDisplay) => {
+          const sanitized = sanitizeMathContent(raw);
+          const id = `@@MATHTOKEN${mathStore.length}ENDMATH@@`;
+          mathStore.push({ id, content: sanitized, isDisplay });
+          return id;
+        };
+
+        text = text.replace(/\$\$([\s\S]*?)\$\$/g, (match) => addPlaceholder(match, true));
+        text = text.replace(/\\{1,2}\[([\s\S]*?)\\{1,2}\]/g, (match, inner) => addPlaceholder(`\\[${inner}\\]`, true));
+        text = text.replace(/\\{1,2}\(([\s\S]*?)\\{1,2}\)/g, (match, inner) => addPlaceholder(`\\(${inner}\\)`, false));
+        text = text.replace(/(?<!\\)\$([^\$\n]+?)(?<!\\)\$/g, (match, inner) => {
+          if (/^\s*\d+([.,]\d+)?\s*$/.test(inner)) return match;
+          return addPlaceholder(`$${inner}$`, false);
+        });
+
+        return { protectedText: text, mathStore };
+      }
+
+      function restoreMathExpressions(html, mathStore) {
+        for (let i = 0; i < mathStore.length; i++) {
+          const token = mathStore[i];
+          html = html.split(token.id).join(token.content);
+        }
+        return html;
+      }
+
+      function escapeHtmlAttr(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/"/g, '&quot;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      function parseInlineMarkdown(text) {
+        text = text.replace(/\\,/g, ' ');
+        text = text.replace(/\\_/g, '_');
+        text = text.replace(/\\\*/g, '*');
+        text = text.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+        text = text.replace(/(?<!\*)\*(?!\*)(.+?)(?<!\*)\*(?!\*)/g, '<em>$1</em>');
+        text = text.replace(/`([^`]+)`/g, '<code style="background:#f1f5f9;padding:2px 6px;border-radius:4px;font-family:monospace;">$1</code>');
+        return text;
+      }
+
+      function parseMarkdownToHTML(mdText) {
+        const { protectedText, mathStore } = protectMathExpressions(mdText);
+        const rawLines = protectedText.split('\n');
+        let html = '';
+
+        let inList = false;
+        let listType = null;
+        let inTable = false;
+        let currentSectionOpened = false;
+        let heroCardOpened = false;
+        let pendingImages = [];
+        let firstHeadingProcessed = false;
+
+        function flushImages() {
+          if (pendingImages.length === 0) return '';
+          let gridHtml = '<div class="img-grid reveal-item">';
+          pendingImages.forEach(img => {
+            const cardEl = createImageCardElement(img.rawLine, img.alt, img.url);
+            gridHtml += cardEl.outerHTML;
+          });
+          gridHtml += '</div>';
+          pendingImages = [];
+          return gridHtml;
+        }
+
+        function closeListIfNeeded(endLineIdx) {
+          if (inList) {
+            html = html.replace(/<(ul|ol) class="reveal-item" data-md-line="(\d+)">(?![\s\S]*<(ul|ol) class="reveal-item")/, `<$1 class="reveal-item" data-md-line="$2" data-md-line-end="${endLineIdx}">`);
+            html += `</${listType}>\n`;
+            inList = false;
+            listType = null;
+          }
+        }
+
+        function closeTableIfNeeded(endLineIdx) {
+          if (inTable) {
+            html = html.replace(/<div class="table-container reveal-item" data-md-line="(\d+)">(?![\s\S]*<div class="table-container reveal-item")/, `<div class="table-container reveal-item" data-md-line="$1" data-md-line-end="${endLineIdx}">`);
+            html += `</tbody></table></div>\n`;
+            inTable = false;
+          }
+        }
+
+        for (let i = 0; i < rawLines.length; i++) {
+          let line = rawLines[i].trim();
+
+          const imgMatch = line.match(/^!?\[([^\]]+)\]\(([^)]+)\)$/);
+          if (imgMatch) {
+            closeTableIfNeeded(i - 1);
+            pendingImages.push({ alt: imgMatch[1], url: imgMatch[2], rawLine: line });
+            continue;
+          }
+
+          if (/^\d+$/.test(line) && pendingImages.length > 0) {
+            continue;
+          }
+
+          if (line.startsWith('|') && line.endsWith('|')) {
+            closeListIfNeeded(i - 1);
+            html += flushImages();
+            let cells = line.split('|').map(c => c.trim()).filter((c, idx, arr) => idx > 0 && idx < arr.length - 1);
+
+            if (cells.every(c => /^[:-]+$/.test(c))) continue;
+
+            if (!inTable) {
+              inTable = true;
+              html += `<div class="table-container reveal-item" data-md-line="${i}"><table><thead><tr>`;
+              cells.forEach(c => { html += `<th>${parseInlineMarkdown(c)}</th>`; });
+              html += '</tr></thead><tbody>';
+            } else {
+              html += `<tr class="reveal-item" data-md-line="${i}">`;
+              cells.forEach(c => { html += `<td>${parseInlineMarkdown(c)}</td>`; });
+              html += '</tr>';
+            }
+            continue;
+          } else {
+            closeTableIfNeeded(i - 1);
+          }
+
+          if (line.startsWith('# ') && !firstHeadingProcessed) {
+            closeListIfNeeded(i - 1);
+            if (currentSectionOpened) {
+              html += '</section>\n';
+              currentSectionOpened = false;
+            }
+            html += flushImages();
+            const title = parseInlineMarkdown(line.replace(/^#\s+/, ''));
+            firstHeadingProcessed = true;
+            heroCardOpened = true;
+            html += `
+              <div class="hero-card" id="sec-intro">
+                <h1 class="reveal-item" data-md-line="${i}">${title}</h1>
+            `;
+            continue;
+          }
+
+          if (
+            heroCardOpened &&
+            !currentSectionOpened &&
+            !line.startsWith('## ') &&
+            !line.startsWith('### ') &&
+            !line.startsWith('#### ') &&
+            !line.startsWith('# ')
+          ) {
+            if (line !== '') {
+              html += flushImages();
+              if (!html.includes('hero-meta')) {
+                html += `<div class="hero-meta reveal-item" data-md-line="${i}"><span class="badge">${parseInlineMarkdown(line)}</span></div>\n`;
+              } else {
+                html += `<div class="subtitle reveal-item" data-md-line="${i}">${parseInlineMarkdown(line)}</div>\n`;
+              }
+            }
+            continue;
+          }
+
+          if (line.startsWith('# ') && firstHeadingProcessed) {
+            closeListIfNeeded(i - 1);
+            html += flushImages();
+            if (heroCardOpened && !currentSectionOpened) {
+              html += '</div>\n';
+              heroCardOpened = false;
+            }
+            if (currentSectionOpened) {
+              html += '</section>\n';
+            }
+            const secTitle = parseInlineMarkdown(line.replace(/^#\s+/, ''));
+            html += `
+              <section class="lesson-section">
+                <h2 class="reveal-item" data-md-line="${i}">${secTitle}</h2>
+            `;
+            currentSectionOpened = true;
+            continue;
+          }
+
+          if (line.startsWith('## ')) {
+            closeListIfNeeded(i - 1);
+            html += flushImages();
+            if (heroCardOpened && !currentSectionOpened) {
+              html += '</div>\n';
+              heroCardOpened = false;
+            }
+            if (currentSectionOpened) {
+              html += '</section>\n';
+            }
+            const secTitle = parseInlineMarkdown(line.replace(/^##\s+/, ''));
+            html += `
+              <section class="lesson-section">
+                <h2 class="reveal-item" data-md-line="${i}">${secTitle}</h2>
+            `;
+            currentSectionOpened = true;
+            continue;
+          }
+
+          if (line.startsWith('### ')) {
+            closeListIfNeeded(i - 1);
+            html += flushImages();
+            if (heroCardOpened && !currentSectionOpened) {
+              html += '</div>\n<section class="lesson-section">\n';
+              heroCardOpened = false;
+              currentSectionOpened = true;
+            }
+            const h3Title = parseInlineMarkdown(line.replace(/^###\s+/, ''));
+            html += `<h3 class="reveal-item" data-md-line="${i}">${h3Title}</h3>\n`;
+            continue;
+          }
+
+          if (line.startsWith('#### ')) {
+            closeListIfNeeded(i - 1);
+            html += flushImages();
+            if (heroCardOpened && !currentSectionOpened) {
+              html += '</div>\n<section class="lesson-section">\n';
+              heroCardOpened = false;
+              currentSectionOpened = true;
+            }
+            const h4Title = parseInlineMarkdown(line.replace(/^####\s+/, ''));
+            html += `<h4 class="reveal-item" data-md-line="${i}">${h4Title}</h4>\n`;
+            continue;
+          }
+
+          if (/^[-*]\s+/.test(line)) {
+            html += flushImages();
+            if (!inList || listType !== 'ul') {
+              closeListIfNeeded(i - 1);
+              html += `<ul class="reveal-item" data-md-line="${i}">\n`;
+              inList = true;
+              listType = 'ul';
+            }
+            let itemText = parseInlineMarkdown(line.replace(/^[-*]\s+/, ''));
+            html += `<li class="reveal-item" data-md-line="${i}">${itemText}</li>\n`;
+            continue;
+          }
+
+          const olMatch = line.match(/^\d+\.\s+(.+)$/);
+          if (olMatch) {
+            html += flushImages();
+            if (!inList || listType !== 'ol') {
+              closeListIfNeeded(i - 1);
+              html += `<ol class="reveal-item" data-md-line="${i}">\n`;
+              inList = true;
+              listType = 'ol';
+            }
+            let itemText = parseInlineMarkdown(olMatch[1]);
+            html += `<li class="reveal-item" data-md-line="${i}">${itemText}</li>\n`;
+            continue;
+          }
+
+          closeListIfNeeded(i - 1);
+
+          let cleanLine = line.replace(/[,\.;]+$/, '').trim();
+          const standaloneMathMatch = cleanLine.match(/^@@MATHTOKEN(\d+)ENDMATH@@$/);
+          if (standaloneMathMatch) {
+            const tokenObj = mathStore[parseInt(standaloneMathMatch[1], 10)];
+            if (tokenObj && tokenObj.isDisplay) {
+              html += flushImages();
+              html += `<div class="formula-box reveal-item" data-md-line="${i}">${tokenObj.id}</div>\n`;
+              continue;
+            }
+          }
+
+          if (line === '') continue;
+
+          html += flushImages();
+          html += `<p class="reveal-item" data-md-line="${i}">${parseInlineMarkdown(line)}</p>\n`;
+        }
+
+        closeListIfNeeded(rawLines.length - 1);
+        closeTableIfNeeded(rawLines.length - 1);
+        html += flushImages();
+        if (heroCardOpened && !currentSectionOpened) html += '</div>\n';
+        if (currentSectionOpened) html += '</section>\n';
+
+        html = restoreMathExpressions(html, mathStore);
+        return html;
+      }
+
+      function renderMarkdown(text) {
+        rawMarkdownStorage = text;
+        if (markdownInput) {
+          markdownInput.value = rawMarkdownStorage;
+        }
+        const parsedHTML = parseMarkdownToHTML(text);
+        const mainContainer = document.getElementById('lesson-content');
+        mainContainer.innerHTML = parsedHTML;
+
+        revealItems = Array.from(document.querySelectorAll('.reveal-item'));
+        currentIndex = 0;
+        updateUI();
+        initTOC();
+
+        if (window.renderMathInElement) {
+          renderMathInElement(document.body, {
+            delimiters: [
+              {left: '$$', right: '$$', display: true},
+              {left: '\\[', right: '\\]', display: true},
+              {left: '$', right: '$', display: false},
+              {left: '\\(', right: '\\)', display: false}
+            ],
+            throwOnError: false
+          });
+        }
+      }
+
+      function applyImportMarkdown() {
+        if (!markdownInput) return false;
+        const text = markdownInput.value.trim();
+        if (!text) {
+          alert('Vui lòng dán nội dung Markdown!');
+          return false;
+        }
+        historyStack = [];
+        redoStack = [];
+        renderMarkdown(text);
+        localStorage.setItem('lesson_viewer_markdown', text);
+        if (importModal) importModal.classList.remove('open');
+        return true;
+      }
+
+      if (btnConfirmImport) {
+        btnConfirmImport.addEventListener('click', () => {
+          if (applyImportMarkdown()) btnConfirmImport.blur();
+        });
+      }
+
+      if (btnQuickSave) {
+        btnQuickSave.addEventListener('click', () => {
+          if (applyImportMarkdown()) {
+            btnQuickSave.blur();
+            const defaultFileName = slugifyFilename(promptTopicInput ? promptTopicInput.value : '');
+            openSaveModal(defaultFileName);
+          }
+        });
+      }
+
+      function stopSpeech() {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      }
+
+      function speakCurrentItem() {
+        if (!muteToggle.checked) return;
+        if (!('speechSynthesis' in window)) return;
+
+        stopSpeech();
+        const targetEl = revealItems[currentIndex];
+        if (!targetEl) return;
+
+        const clone = targetEl.cloneNode(true);
+        clone.querySelectorAll('.katex-mathml, .img-caption').forEach(el => el.remove());
+        let text = clone.innerText.replace(/\s+/g, ' ').trim();
+        if (!text) return;
+
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'vi-VN';
+        utterance.rate = parseFloat(speechSpeedSelect.value) || 2.0;
+        window.speechSynthesis.speak(utterance);
+      }
+
+      function updateUI() {
+        const total = revealItems.length;
+        revealItems.forEach((item, idx) => {
+          item.classList.remove('hidden-step', 'active-step');
+          if (!isShowAll) {
+            if (idx > currentIndex) {
+              item.classList.add('hidden-step');
+            } else if (idx === currentIndex) {
+              item.classList.add('active-step');
+            }
+          }
+        });
+
+        if (isShowAll) {
+          stepCounter.textContent = `Tất cả (${total})`;
+          progressBar.style.width = '100%';
+        } else {
+          stepCounter.textContent = `${currentIndex + 1} / ${total}`;
+          const pct = total > 0 ? ((currentIndex + 1) / total) * 100 : 0;
+          progressBar.style.width = pct + '%';
+        }
+      }
+
+      function scrollToCenter(el) {
+        if (!el) return;
+        requestAnimationFrame(() => {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+        });
+      }
+
+      function revealUpTo(index, shouldScroll = true) {
+        if (revealItems.length === 0) return;
+        if (index < 0) index = 0;
+        if (index >= revealItems.length) index = revealItems.length - 1;
+        currentIndex = index;
+        updateUI();
+        speakCurrentItem();
+        if (shouldScroll && !isShowAll) scrollToCenter(revealItems[currentIndex]);
+      }
+
+      function nextStep() {
+        if (isShowAll) {
+          window.scrollBy({ top: window.innerHeight * 0.6, behavior: 'smooth' });
+          return;
+        }
+        if (currentIndex < revealItems.length - 1) revealUpTo(currentIndex + 1, true);
+      }
+
+      function prevStep() {
+        if (isShowAll) {
+          window.scrollBy({ top: -window.innerHeight * 0.6, behavior: 'smooth' });
+          return;
+        }
+        if (currentIndex > 0) revealUpTo(currentIndex - 1, true);
+      }
+
+      btnNext.addEventListener('click', nextStep);
+      btnPrev.addEventListener('click', prevStep);
+      btnReset.addEventListener('click', () => {
+        stopSpeech();
+        if (isShowAll) {
+          modeToggle.checked = false;
+          isShowAll = false;
+          body.classList.add('step-mode');
+        }
+        revealUpTo(0, true);
+        btnReset.blur();
+      });
+
+      modeToggle.addEventListener('change', (e) => {
+        isShowAll = e.target.checked;
+        if (isShowAll) {
+          body.classList.remove('step-mode');
+          stopSpeech();
+        } else {
+          body.classList.add('step-mode');
+          speakCurrentItem();
+        }
+        updateUI();
+        if (!isShowAll && revealItems.length > 0) scrollToCenter(revealItems[currentIndex]);
+        e.target.blur();
+      });
+
+      function setFontSize(size) {
+        currentFontSize = Math.min(MAX_FONT, Math.max(MIN_FONT, Number(size.toFixed(2))));
+        document.documentElement.style.setProperty('--base-font-size', currentFontSize + 'rem');
+        fontSizeLabel.textContent = currentFontSize.toFixed(2) + 'rem';
+      }
+
+      btnFontInc.addEventListener('click', () => { setFontSize(currentFontSize + 0.1); btnFontInc.blur(); });
+      btnFontDec.addEventListener('click', () => { setFontSize(currentFontSize - 0.1); btnFontDec.blur(); });
+
+      function toggleHud() { body.classList.toggle('hud-hidden'); }
+      btnHud.addEventListener('click', () => { toggleHud(); btnHud.blur(); });
+
+      function getAllImages() { return Array.from(document.querySelectorAll('.img-card img')); }
+
+      function openLightbox(idx) {
+        const allImages = getAllImages();
+        if (allImages.length === 0) return;
+        currentImgIdx = (idx + allImages.length) % allImages.length;
+        const img = allImages[currentImgIdx];
+        lightboxImg.src = img.src;
+        lightboxCaption.textContent = img.alt || '';
+        lightbox.classList.add('open');
+      }
+
+      function closeLightbox() { lightbox.classList.remove('open'); }
+
+      function openImageAtCurrentSelection() {
+        const currentEl = revealItems[currentIndex];
+        if (currentEl) {
+          const extLink = currentEl.querySelector('a.external-source-link');
+          if (extLink && extLink.href) {
+            window.open(extLink.href, '_blank', 'noopener,noreferrer');
+            return;
+          }
+
+          let img = currentEl.querySelector('img');
+          if (!img && currentEl.matches('img')) img = currentEl;
+          if (img) {
+            const allImages = getAllImages();
+            const idx = allImages.indexOf(img);
+            if (idx !== -1) {
+              openLightbox(idx);
+              return;
+            }
+          }
+        }
+        const allImages = getAllImages();
+        if (allImages.length > 0) openLightbox(0);
+      }
+
+      document.addEventListener('click', (e) => {
+        if (e.target.matches('.img-card img')) {
+          const allImages = getAllImages();
+          const idx = allImages.indexOf(e.target);
+          if (idx !== -1) openLightbox(idx);
+        }
+      });
+
+      lightboxClose.addEventListener('click', closeLightbox);
+      lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+
+      lbPrev.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const allImages = getAllImages();
+        openLightbox((currentImgIdx - 1 + allImages.length) % allImages.length);
+      });
+
+      lbNext.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const allImages = getAllImages();
+        openLightbox((currentImgIdx + 1) % allImages.length);
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey)) {
+          const activeTag = document.activeElement ? document.activeElement.tagName : '';
+          const isInTextarea = activeTag === 'TEXTAREA';
+          if (e.key.toLowerCase() === 'z') {
+            if (!isInTextarea || historyStack.length > 0) {
+              e.preventDefault();
+              if (e.shiftKey) {
+                redoAction();
+              } else {
+                undoAction();
+              }
+              return;
+            }
+          } else if (e.key.toLowerCase() === 'y') {
+            if (!isInTextarea || redoStack.length > 0) {
+              e.preventDefault();
+              redoAction();
+              return;
+            }
+          }
+        }
+
+        if (e.key === 'Escape') {
+          if (lightbox.classList.contains('open')) { closeLightbox(); return; }
+          if (importModal && importModal.classList.contains('open')) { importModal.classList.remove('open'); return; }
+          if (saveModal.classList.contains('open')) { saveModal.classList.remove('open'); return; }
+          if (infoModal.classList.contains('open')) { infoModal.classList.remove('open'); return; }
+          if (shortcutsModal.classList.contains('open')) { shortcutsModal.classList.remove('open'); return; }
+          if (tocDrawer.classList.contains('open')) { tocDrawer.classList.remove('open'); return; }
+          return;
+        }
+
+        if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+
+        if (lightbox.classList.contains('open')) {
+          if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+            e.preventDefault();
+            openLightbox(currentImgIdx + 1);
+          } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            openLightbox(currentImgIdx - 1);
+          } else if (e.key === ' ' || e.code === 'Space') {
+            e.preventDefault();
+            openLightbox(currentImgIdx + 1);
+          }
+          return;
+        }
+
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          nextStep();
+        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          prevStep();
+        } else if (e.key === ' ' || e.code === 'Space') {
+          e.preventDefault();
+          openImageAtCurrentSelection();
+        } else if (e.key === 'p' || e.key === 'P') {
+          e.preventDefault();
+          speakCurrentItem();
+        } else if (e.key === 'g' || e.key === 'G') {
+          e.preventDefault();
+          if (shortcutsModal.classList.contains('open')) shortcutsModal.classList.remove('open');
+          else openShortcutsModal(false);
+        } else if (e.key === 'u' || e.key === 'U') {
+          e.preventDefault();
+          if (shortcutsModal.classList.contains('open') && changelogViewContent.style.display === 'block') shortcutsModal.classList.remove('open');
+          else openShortcutsModal(true);
+        } else if (e.key === 'i' || e.key === 'I') {
+          e.preventDefault();
+          if (infoModal.classList.contains('open')) infoModal.classList.remove('open');
+          else infoModal.classList.add('open');
+        } else if (e.key === 'm' || e.key === 'M') {
+          e.preventDefault();
+          muteToggle.checked = !muteToggle.checked;
+          if (!muteToggle.checked) stopSpeech();
+          else speakCurrentItem();
+        } else if (e.key === '+' || e.key === '=') {
+          e.preventDefault();
+          setFontSize(currentFontSize + 0.1);
+        } else if (e.key === '-' || e.key === '_') {
+          e.preventDefault();
+          setFontSize(currentFontSize - 0.1);
+        } else if (e.key === 'h' || e.key === 'H') {
+          e.preventDefault();
+          toggleHud();
+        }
+      });
+    });
+  </script>
+
+<span data-test-id="pinterest-save-button" style="border-radius:10px !important;text-indent:12px !important;width:auto !important;height:20px !important;padding:0px 8px !important;text-align:center !important;vertical-align:middle !important;font:bold 11px / 20px &quot;Helvetica Neue&quot;, Helvetica, sans-serif !important;color:rgb(255, 255, 255) !important;background:url(&quot;data:image/svg+xml;base64,PHN2ZyBpZD0ic291cmNlIiB3aWR0aD0iMTIiIGhlaWdodD0iMTIiIHZpZXdCb3g9IjAgMCAxMiAxMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iNiIgY3k9IjYiIHI9IjYiIGZpbGw9IiNFNjAwMjMiPjwvY2lyY2xlPgo8cGF0aCBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGNsaXAtcnVsZT0iZXZlbm9kZCIgZD0iTTAgNkMwIDguNTYxNSAxLjYwNTUgMTAuNzQ4NSAzLjg2NSAxMS42MDlDMy44MSAxMS4xNDA1IDMuNzUxNSAxMC4zNjggMy44Nzc1IDkuODI2QzMuOTg2IDkuMzYgNC41NzggNi44NTcgNC41NzggNi44NTdDNC41NzggNi44NTcgNC4zOTk1IDYuNDk5NSA0LjM5OTUgNS45N0M0LjM5OTUgNS4xNCA0Ljg4MDUgNC41MiA1LjQ4IDQuNTJDNS45OSA0LjUyIDYuMjM2IDQuOTAyNSA2LjIzNiA1LjM2MUM2LjIzNiA1Ljg3MzUgNS45MDk1IDYuNjM5NSA1Ljc0MSA3LjM1QzUuNjAwNSA3Ljk0NDUgNi4wMzk1IDguNDI5NSA2LjYyNTUgOC40Mjk1QzcuNjg3IDguNDI5NSA4LjUwMzUgNy4zMSA4LjUwMzUgNS42OTRDOC41MDM1IDQuMjYzNSA3LjQ3NTUgMy4yNjQgNi4wMDggMy4yNjRDNC4zMDkgMy4yNjQgMy4zMTE1IDQuNTM4NSAzLjMxMTUgNS44NTZDMy4zMTE1IDYuMzY5NSAzLjUwOSA2LjkxOTUgMy43NTYgNy4yMTlDMy44MDQ1IDcuMjc4NSAzLjgxMiA3LjMzIDMuNzk3NSA3LjM5MDVDMy43NTIgNy41Nzk1IDMuNjUxIDcuOTg1IDMuNjMxNSA4LjA2OEMzLjYwNSA4LjE3NyAzLjU0NSA4LjIwMDUgMy40MzE1IDguMTQ3NUMyLjY4NTUgNy44MDA1IDIuMjE5NSA2LjcxIDIuMjE5NSA1LjgzNEMyLjIxOTUgMy45NDk1IDMuNTg4IDIuMjE5NSA2LjE2NTUgMi4yMTk1QzguMjM3NSAyLjIxOTUgOS44NDggMy42OTYgOS44NDggNS42NjlDOS44NDggNy43Mjc1IDguNTUwNSA5LjM4NDUgNi43NDg1IDkuMzg0NUM2LjE0MyA5LjM4NDUgNS41NzQ1IDkuMDY5NSA1LjM3OTUgOC42OThDNS4zNzk1IDguNjk4IDUuMDggOS44MzkgNS4wMDc1IDEwLjExOEM0Ljg2NjUgMTAuNjYgNC40NzU1IDExLjM0NiA0LjIzMyAxMS43MzU1QzQuNzkyIDExLjkwNzUgNS4zODUgMTIgNiAxMkM5LjMxMzUgMTIgMTIgOS4zMTM1IDEyIDZDMTIgMi42ODY1IDkuMzEzNSAwIDYgMEMyLjY4NjUgMCAwIDIuNjg2NSAwIDZaIiBmaWxsPSJ3aGl0ZSI+PC9wYXRoPgo8L3N2Zz4=&quot;) 4px 50% / 12px 12px no-repeat rgb(230, 0, 35) !important;position:absolute !important;opacity:1 !important;z-index:9007199254740990 !important;display:none !important;cursor:pointer !important;border:none !important;-webkit-font-smoothing:antialiased !important;top:0 !important;left:0 !important;display:none !important;top:566px !important;left:542px !important">Lưu</span><script id="embedded-markdown-data" type="text/markdown">
+# Bộ ảnh minh họa Chương V: Ánh sáng – KHTN 7. Mỗi chủ đề có 3 ảnh riêng biệt, trình bày theo lưới 3 cột, không gom vào carousel.
+
+# **I. Thí nghiệm và mô hình**
+
+### **1. Pin quang điện tạo ra điện năng**
+
+[태양광발전원리실험KIT - 진흥과학주식회사](https://images.openai.com/static-rsc-4/oDOuCNmJH5aKDlDLjHHgNjBHmjTPekGGGZjs9agftb1r1xOQNwI61uRkZEv3dGfqz14ZF1KVHeWbjgn05GIpn3LdT789kcp4IUUjSf9P3aWt-dDRmNrwWfaYS3UQCjNGFZOsJwOxplA05dUobjR_JSRqA6V-czP0qsnL4EKTWQs?purpose=inline)
+
+[Lý thuyết - Bài 15 Năng lượng ánh sáng Tia sáng, vùng tối - Khoa học tự nhiên 7](https://images.openai.com/static-rsc-4/4aMKPfQhpNktpCb_3mKJePuFfmbcBillkTXfI80z0L18LTzoR2zqWb-G2NdLQB20wG4PgmFVp_h0vTzXIs1c-5b5I_PDrK8gO0_QYbNXq1SBcc-rgrE_POqBrNZvqvRXQH2AODm2Akk-pBeB-Psx5zI6ObbsIiH7Q8P1K-6Jr44?purpose=inline)
+
+[태양광 발전 원리 실험 KIT - 신세기사이언스](https://images.openai.com/static-rsc-4/rXwlB6BuaVuVTEgGNWYhoDhJR4w7Ns_7asIzdrHyj6JOj1tEetZhTefcLD7U1oQ-uHqJaeAJGtgfZ1-nhps97vn-4D6hnNx-vUxHTQB3Zp64ZxjCZuaQBhYRZ4JYyqODru0gZ13C2KrYCs6PulRuyh1TZb9bS9pWVRZLHfITPBE?purpose=inline)
+
+### **2. Ba loại chùm sáng**
+
+[Valguse sirgjooneline levimine – Opiq](https://images.openai.com/static-rsc-4/NvoycBOMG_-1bHjAopLtp_kM7d85u2Nnzik00hFarbOertCxwnjt5X5JN2p7WsCH6PB7HMCHHHP0V6N_fxEq7tKoP88szq7hMStkDFAnZBsOdUK-sIRQQNEiNDxepXNH0XeywpVA17lj-0zuE3Qvy34UoVSpBPpIt1z4tjeKHjQ?purpose=inline)
+
+[Đặc điểm, cách nhận biết thấu kính hội tụ | Hoclagioi.vn](https://images.openai.com/static-rsc-4/ABTKDXoEUT-ujS8G3VK-cbfwYI8SeQwOmUsiNq4xsEaKEe1qtR7CUFVFFzErf-vLkvkwmaw1NbblTNmHCFZAChKFBhTpkeLhLSrcLTfKRO1wT58T63mVTzD2T7y71bxU8zNx-IlxGZW4eDQz3ZUP88A2WaX95FKNF48DVy13u8Q?purpose=inline)
+
+[A drop of water behaves like a lens class 12 physics CBSE](https://images.openai.com/static-rsc-4/qivsKEAoQgSpuCVk-cIqcRJY3q2xThbwxbYCqIzRoTV02kZJpJJUaHZZc_JbohzBJzHbMbyCuZPETgPgeEuhrfyaTwPFfv5C37RTQTIWT50urfvAbj6vWpIjrNKRUr5xUuwF50lIZUA7adn-X0r_DSDafv_-c8IykJEyq0kAqMI?purpose=inline)
+
+### **3. Tạo tia sáng bằng bìa khoét lỗ và đèn pin**
+
+[Light Shadows And Reflections Important Notes - Class 7 Science (Curiosity) - FREE PDF Download](https://images.openai.com/static-rsc-4/fgJ4iEzL9gByUkGvk1tYJ6TJkz6m0rKJPYodmYZDFDLvmhqZONQo6y1cvTSd01_RVF5L0CONXtVn78qVH1gJjWgRc8NIlPOw4oR7ruSYh2_kJ4Zk2B94Z9jHVD-wPBr9kiCc5vutC9Bam_rZBykGh2Oir3aaVdr8nynOPUt_J_k?purpose=inline)
+
+[how does light travel how can you show it ? Elaborate​ - Brainly.in](https://images.openai.com/static-rsc-4/QQFebcXyK_799PxN8-F9iJLBE9649onrwLGTfmeuOTMyt0WaYC7LJxo40TErG4u6xaHHgDQAMahkGuG5AVfJRlk8bar3V7im2r5ywxQy0jzJN6F4BsLwFCmOsvn5Viw_IuWfX-lxYOVu6CDBi5scU7xVqJncdtVyn6qIxRVZoR8?purpose=inline)
+
+[St Oswald's Catholic Primary School: Science: Light investigations Year 6](https://images.openai.com/static-rsc-4/V5WA9HmRdEOCZUgl7dXl1jyS5LmMRXa2irmOL0VG9c45g0gBMAzpg07bI3kf5aL_LHgv6eGFGlyNYRB6Z4BqXyYh3kMuMdPRwSGf90h2OsgzZQid5aKCU1zEBzPUx5osbbZ_WCLVeHOq9NyNZ3qHYu8cN67cKK6ilIfFMeSvW9k?purpose=inline)
+
+### **4. Vùng tối và vùng nửa tối**
+
+[schoolphysics ::Welcome::](https://images.openai.com/static-rsc-4/n1_uvLPi_UBooGtHlxqBhu3FUJm-w29A6m92gFVUSeA255gvN9-2Ob3s1QSO_IRdPp0KuAI6zTzf4lA7Tp9jbr-ESVDi_ZmTZf21WHWcG-hb_C21WVsotbtrGcgkRdW3I9IOwFdtO71__72HRa4-o6PHsAu7bBOk5qYNL7LuR7Q?purpose=inline)
+
+[Geometrical Optics Laboratory](https://images.openai.com/static-rsc-4/RqZKrICXb6lW9dm17MVwY-6uxOnOwTLw1EgCjpozn-ZTsjeKNtNxrJika7AvSpozSCyo_iFEURaP1vV_9B7OMsRejwVilSa13zmRPQmRjkFOK7TrG0UAWn7dpGc6fL9uHi02_45-CR-tSAgf69lZgHzIRVexPhPg2rT2XVBBHhE?purpose=inline)
+
+[Umbra and Penumbra formation of shadow \[1\] | Download Scientific Diagram](https://images.openai.com/static-rsc-4/g26y8KzeQoXM0ScPDTFbjn6IbRD73bhxrMUd55-o8Fc7OonjqTDxOxAoj0LDyjJCXPmIihu79FlGpoWV1lgd_4LU-76t4hRaOG0lNB7ACnPtKQGUFVceXJQixOUi2oSDHXom_uDDSpGZpI-oYVnimatL1ycCjwiXdRhSoFWXGag?purpose=inline)
+
+### **5. Bóng của vật dưới ánh nắng**
+
+[Hydrogen wisps reveal dark energy | Nature](https://images.openai.com/static-rsc-4/KP9g_J0_uEJbOI98MI3AeivpN8ucwtrWlFzOiaYBxVv0VKK24IM4FwZln7Qo_cFhB079MFmgQXX0unZtRbSec0_3NWfzIg61BbbkpHgChz0RbxPi_7wdR-H2B9bk0TEhZnAJMt2_p5JSA-BR9TdhB5wQ4ZqtSO3crsV_9CghnTk?purpose=inline)
+
+[Shadow of man on the road. Human silhouette on the pavement](https://images.openai.com/static-rsc-4/cbbogFpLXSpnujRTUqiveFk1DyV_YmAja7iZ2MeQKbI6xy8JMZ514gW4GGt487I0z5XnATpz5u6BtE-Xn683eN1qRfiLTFRylvlsbLXK0Wsmv_t9Tk10FJ8nl1tJuRLjhMdSqBdAM6mvO0B_tR82OSUHP2G0F4gzBOBijZzVfQfveoKMM83On6ItGwPlu4ow?purpose=inline)
+
+[How To Read A Homemade Sundial at Lucinda Kindler blog](https://images.openai.com/static-rsc-4/n7DSpYaLA0-XOdpphJF3TPRfMxg-9nQt_61GKFsXERQEl4lfym2RZgymWctPbYAA3guo5t6Pr9syPN0ettDfwIqMCT3uXI5fYPOuq45bPEo7uUTcadz9E_qgq-IRLpjgJLZZjDeobIWpHyoI_I6b1BJJ-_CUUmVRC6SRQih02RA?purpose=inline)
+
+### **6. Định luật phản xạ ánh sáng**
+
+[Law of reflection | Teaching Resources](https://images.openai.com/static-rsc-4/4OeyoSJW1DVB1BRfQ8cW09cJdLHwfSYtfgAkhdPTjIHJjgBUIev5--zSrObduEM7XAxDAbLYp_5Fgt7DUw02vtIGorT0ak538xxkEs91kcJ6_N49zC60mHL8yqdZY1rzIQhGecLf1Jh-rhXrahaAVrqjbHJPVkKdwWsevXfKvP8?purpose=inline)
+
+[- YouTube](https://images.openai.com/static-rsc-4/eJLRYSx9nqGqXfq7n6VFgaXfw797Re_Kz-WKl-iOnyZ-XcByTHbjLMg16xbL7SUqzXWI37xiaAvSt0FRJBoJqMXgqsalE358oPA5PJah0X2C5hPNRnkamjh_kaalAYg4682WGlatgKeB-FcLLf5RGyRkUAk390LXG3x1mOMImik?purpose=inline)
+
+[Law of reflection | PPT](https://images.openai.com/static-rsc-4/njAbB_yiiq3RZubCW0JkQfZos3LOwx8JsPkCfYuwSiF1AI1kNwst3mPve5eSUMpgk_yHmZh0tmnGr75OznZ-kfPFlIFlqz__koSJ5KY8mbzJkCezgiwe_G-u05sjB-E_32LTlEVarcEG1QMVrsjcItqagUB-mXbvbEGMxK88LoQ?purpose=inline)
+
+### **7. Tính chất ảnh của gương phẳng bằng hai ngọn nến**
+
+[La lumière | Lelivrescolaire.fr](https://images.openai.com/static-rsc-4/vaYaWK6gtAMJXdJctReN-HaDL3vmHtlsIKjIHYT36G_xhk88zReA_GJiJMXv6kZVoYEZ1D_J89OuWSyyxpFUn_xQI7UFJG_jLHATD4M9PkejIi7cR6Nr0H61sO2nvJng4dQx53hszYhftDeTU0gztIMeMqiCgFdTOXtBTYkRWuE?purpose=inline)
+
+[Plano de aula - 9o ano - Espelhos Planos](https://images.openai.com/static-rsc-4/B8OFGhCX9tMt_I_o5n9SwYNp4EhONM4xGU_UdXiKJdwu-4ASX5x1fsh7J-evFApFpJwtQgP1jki7JrA3go-vHgFLAAa5SbvCeinoKWy5-ZxwER_YffrhRmxFS5bZ6Woljp-7Vfn-oRE912cmxkpJiLFsBJTHGwx-rzBRN5qUwcQ?purpose=inline)
+
+[La Physique-Chimie autrement | Lelivrescolaire.fr](https://images.openai.com/static-rsc-4/ib06tcj8IL0WfFblAsxAn6e063z6KohJxY-XE6lNLEDLChi9B770FK_cKbCxtfD8U3B89u3Q0TcZdhvkP-pWHf5L7unnr8pkA33tLIKbu82GIG5K6CflvWgrgo57mUY8MdUWLH1xlsffFNKh7W1MYQvvVidJpuUSkuyaCr1i2h0?purpose=inline)
+
+### **8. Chữ viết ngược ECNALUBMA và TÌM**
+
+[Domanda specchio fisica – Domande – SOS Matematica](https://images.openai.com/static-rsc-4/YqULdvAaost4vG9SkSEm4F5XKjdqcnGGlSiK1k20AEhB9_A3YxFxvXiXYTA7Uf9Hfl4nX3yb7uOUlZaZZjKNg5DOBkCBdYMrr2ix_aW3k3mRzaZbhlKBkl_QGU32B6k97UtJNTqP5Y02Z7gHJkg47jtd8cjELG9q8RPjxD_LLns?purpose=inline)
+
+[Tại sao chữ 'Ambulance' trên xe cứu thương lại viết ngược? | Znews.vn](https://images.openai.com/static-rsc-4/thKjliHv662_LicCh2JDGAMm23S87XzS4rEJ0WXZfYPs2YT7hABOpg10h935QF3KKAGBooQBXlXCORFD9X1mGcBeHjRf64j5BQrGgs4ds244YVRHcJbWgD5VxHnvOm_ymrfuEGTiLYTYZpnT75ay-v0PCUKqDP2iiI27LXvV8t4?purpose=inline)
+
+[Why Does a Mirror Flip Left and Right but Not Up and Down? - LivePhysics](https://images.openai.com/static-rsc-4/HIgnAXTuXOfgau19Kur8aCl1y40rKswZn41KKqlyXk17EYAeatgE1_fxWdLDh5cq5V-GtG3LZgC7HbCzV9AT6dfAixGZh-HqyhlGsr-3VGadGQtAGdeyLqLyPPtIgIthg62djjX26ZnosNVMO2Z5VCdtt9d-3LcB817-qadpDIA?purpose=inline)
+
+# **II. Hiện tượng ánh sáng trong đời sống**
+
+### **9. Vai trò của ánh sáng đối với sinh vật**
+
+[¿Cómo se llama el proceso en el cual las plantas transforman la energí](https://images.openai.com/static-rsc-4/BjTbKGM0amqaQxPfsFduKvdrzB08C7DSSfTkRZijDzmqTTj2ZcwB7EyVUsDXj9wfqo9cDK8BXmq2VDGK24satd2WWkg0ra2ewnhHsC_i_53vHBzkp8iWw--UesrelFQdTu3_AXV_C8rhQP2eYdVQP0Y29t0JDhoUcoycNE8FQxY?purpose=inline)
+
+[Biodiversity Day 2023](https://images.openai.com/static-rsc-4/i-v_-TsvDATFIhWe227ATJi5zAP9FsKexiDO9C-fV-hktjP1jpIe1m71HWeZAGrolpw58fX5t0X4qnxV2B8HVXO9XDtYgppBids-saSgyp6gVfGU5_6k10aqwJrsIRxHaMr0rxcyl7Groa-92opFi3nJ1cfGftlQyuRSgfGSHHU?purpose=inline)
+
+[Ayçiçekleri Gün Boyu Güneşi Nasıl Takip Edebiliyor? - Webtekno – Güncel Teknoloji Haberleri ve Video İncelemeleri](https://images.openai.com/static-rsc-4/kSMgJ78kOHE_v5l1jPWms27iBeaq5R3BEumtMNhm-TR11DV8UeZ74jADbR8rLTO2JlFatznG247susJdM5MgbkYbCb2e5bxdPSel5A9nEiekesq8eNbThmSgqV8uMlSQU_N-XzMF8tlAL3UR3uu9ccBQh4Z0XHFO2IU_QUjIEco?purpose=inline)
+
+### **10. Chai nước nóng lên dưới ánh nắng**
+
+[Bức xạ UV trên nhựa có tác hại thế nào ? Giải pháp sử dụng phụ gia chống UV](https://images.openai.com/static-rsc-4/dRhKwGKXKNX9mpVP_bg1I6N22nERbNJ0imXnztoPZS8eh0jOwlYAakbbGsMRF3133134SIs5iBCVzRaA9YyagsVVxSD4Uz44bAEzPcRgirBXvoEd0mfpOBe7eidXnfkpdo-UZENtE49KcguBQSgSF3wCiJWHCt0Vd0EKQMqGSNQ?purpose=inline)
+
+[Mini panel solar para cargar celulares: guía técnica](https://images.openai.com/static-rsc-4/-ne6Ak-0Oc-RLyqtAV6xEUnzZIX-CYeD5_z8jIuXoMfXG2FOx1TbmfROcyUzINe5qA-604YIh8CsLBErttoDSaMW76FR8VDXNI1DWU95nvwJu8tX8IYF6s59zd5aer0F1EKoVKfhdLMqRglkBSYuBv500A-1RPLXkeDuvOwOEFw?purpose=inline)
+
+[Experimento con botella PET: calentamiento de agua, pérdidas y curva tiempo–°C](https://images.openai.com/static-rsc-4/qiDguoz1uHiEw65mmxVzLPNHKjOEsLX9YxEOg9gsuh_nYHWSwL2RSM_rOOCXDaX24wCKPaRuEG_4jMOoXVK0FiVYuN2hbRn-VkOLeBT52a_m7CDLBkXSFiL4aFAfE91h4kTtAG8kBlbzBDKWuhrey4xHGvFThsOyQxx-vR39jTA?purpose=inline)
+
+### **11. Trò chơi tạo hình bóng bằng bàn tay**
+
+[play shadow projected against a white background, rabbit](https://images.openai.com/static-rsc-4/Xol_exaqGvoURKas2_wbdGSuxI4KhcpEiWfiWKX3xUivf-RAQ0aaa7teU-qc7KAL7d0DUfSyL58MKR_1y32tXNZe_JErJSpw0h6lOREHjssbQtpxc67Xs62gcgW2kjtLyTbmIiaaAomNWKatofxmOlYwV6_h25zrNBxD-JdGkFu4JXou84mxlHPYTnWEdm2Z?purpose=inline)
+
+[Shadow - 阴影简述 | 鹏の箱庭](https://images.openai.com/static-rsc-4/vaSwNt2bSoszV33yGS1-ahiht2ZppdihmnAchinvCczAViOPsMxz_iOVfoINbzlZUWjpoCJFSCu4K4DMkiKZTINBHf2Bi521kwgvG7OG8TcAQytdoh49axxnDEM7PitwOUEy8NratfQXl8bASqf8nR2Yy8tXipq5PLc1nDcSAdY?purpose=inline)
+
+[Teatro de Sombras com as Mãos | Flickr](https://images.openai.com/static-rsc-4/gCA692HFy2kZhqgzAEsIEniZP05Ps3E5ksmNSln14510R6ue2psADm2Dc6H1mPDtOmjjJuQD6dFZTqKFf-At5vjVGaSiXJdKA0eJNrSW8MH8uYP3Ua4kzAfGLFY5yvhj77c1v7uCIXjiJq_7AyZvFfF-qWCTkLYegRSNiismBys?purpose=inline)
+
+### **12. Hiện tượng nhật thực**
+
+[Watch the Sun's Elusive Corona Appear in Time-Lapse Solar Eclipse Video | Space](https://images.openai.com/static-rsc-4/SbDcjSo6nhIXAVAdeYeH8dWuzFLEROQEFh3dqmiTu6HqN_RKzs6Ya7cTv-Ikj8wjIPoefPHyCe8CDJdWSxOOeroyJh_EmGMzaZi_n3hOPdzJ_3BlvAGjrBg6jTxUTy1COfE6lNgiZ4A-2SvteGje9VYQbak3-WfCQ1dh0OWrRhg?purpose=inline)
+
+[2017 Solar Eclipse - NWS Riverton, Wyoming](https://images.openai.com/static-rsc-4/xILzefMZ4kTVz1Nv3wMG-T_9PNVaNY2wBc4njYa6Ec7MA0RIkPKMVUa7q4njpds-C0wGIJ7HPtrgklO3AWJSxPbbD7WRmUvQOyuStga3defF-JdScXHkq_khsZWU6LqZ3ihKvv7k_SHYlM7_Erg_CsH4D34nctM0R-iKHdl-9pw?purpose=inline)
+
+[Evo kako je pomrčina Sunca izgledala diljem svijeta - Večernji.hr](https://images.openai.com/static-rsc-4/HONUnqcNGAopSBqQ7CaYq3ZrxcECX-xn5sTQKKLuRO2lqfTLBgMhAzP1OxMf6teKc9f34gK7UWrqElIeiMm_CpUtlYarHxf2t9wTlc_NVNTQtu1MAZD0U5J8QZE7hgrLSJbXNEAO0PtMqccscTRyDodVOdWLpqbAS0wiNzKAQ7I?purpose=inline)
+
+### **13. Phản xạ ánh sáng trên mặt hồ phẳng và gợn sóng**
+
+[Backpacking für Anfänger: Die besten Reiseziele](https://images.openai.com/static-rsc-4/84_7mamX7WzlLksNpeENpAvWSnh6QU-YuibYcYJIDk1BrY8GThvCf9RhosM0gm7rOIhp8ap0IYBWVv-tTMlGbLGo8hU_UDkJscetEPkXgXYJzpyOgKPrPj4l7chMcAG5DXqMDcbelTgY9EUEV0rrNLZNjdewwHYpkVB693U1Jlg?purpose=inline)
+
+[Getting to Lake Carezza above the Eggental](https://images.openai.com/static-rsc-4/1xQM3FD8G1lnA_VeLoXUj7xe65tt3e5gY1wnGt6QJwmcsvMch_oLyadqRn-dRD9VRfrF2H0FuDxM4gE0dgBTCqJHrBI0ZZiYSK9cb20DBygNvMw2axSnJ8WHPXdQfm06QRVZdKDKaMnFBW3jLUQYQC9yAwGIgyhD410ZIfLvy7A?purpose=inline)
+
+[CK12-Foundation](https://images.openai.com/static-rsc-4/nbsR-XlzyozF0khInGRJMIbO1ykIxFawRbFVexlwTmPiBJ28DL7FVh5P9GmXT4Vm9bhloB8Wo70jQW6uandQUwa9Imi2kDlevPUL0mf8tS8x9d3aeUmHsUrfBI7w7qsEr-UUSHeVHUpwN3jLp3sYaDlPzngWMkQvP9NFe6BBxAM?purpose=inline)
+
+### **14. Soi gương và khoảng cách vật – ảnh**
+
+[How to Know Your Kibbe Body Type: Complete Step-by-Step Guide](https://images.openai.com/static-rsc-4/FDLpNfbLsMPgV-5szrufpSCiD8jjk7Sn948NnJDtwikaUpptvXH3CEeUr-BM79dB5DlwBG02BPnVxR_5dWpPJb7xrVkMDGPIcssqvM6D9kg41JydvJHO_eHs7rz0VMk8b8g-etUcju9hU3V18PDabwCZNGpdcma4rsbnC8VZ3nY?purpose=inline)
+
+[PPT - Reflection of Light PowerPoint Presentation, free download - ID:2626912](https://images.openai.com/static-rsc-4/E2RQr8nXyiw4QB433JvqFC1UPIS1MQ76Sn3twtmntLSjOwEGupacRbADQHVsDe5h9-BpxEKBovjlmOqcUZb0SpHMNzqwDfGR_J1wPAkZ1rezVFTNxLb1wmujfg5zfi-GOZhLELu2HgDAP1S-iFPnfR7yKjV_AHky-RvtZ9EyDnk?purpose=inline)
+
+[man looking at mirror in bathroom](https://images.openai.com/static-rsc-4/-QGcanZxIZ2h4psl-UQaYw85MgZcC4mO50Pt9hdpYsgnCrBOddEDllwKQngMphlbWLdIDc6Ckqa0Py_fNFibZv24OkWVVImXdP9Io7CWEWYFd3c14IiKeiWUzBvRkkAeDOziB7L2OG_gLBnVJ9jOB8ehPKZTcvGimy5oBPr8hc29YJ1QOU5f_Il6NZ7h93eG?purpose=inline)
+
+### **15. Tính đối xứng trong tự nhiên**
+
+[macro beautiful butterfly Idea leuconoe](https://images.openai.com/static-rsc-4/hpImEnWiTkzBagoutSWd3n-5UrvkkrXdRi4o7QKYLNsyEi65fFtH1TtvtotIq_hpD0JuXkArYHuXloRRpHX9K4Z1lD0ZP66fSfVBnroMy39um4RmZuB_oZgzNtLlDS_M7XD6oqoDqdNmfv5Ha7cAtJpUlApdJKg76-9INVYdGLdsfkTBKtoR2HbbPL-8NzE9?purpose=inline)
+
+[Matin, Neige, Montagnes, Reflet, Lac calme, Hiver, 5K Aperçu | 10wallpaper.com](https://images.openai.com/static-rsc-4/dIilE0wMgEn2XLZmy8RR0zxDJVunNiL0MT6WNOw6OG1u6icBmUkKn17YhtgAN2nTObjEF-XO5fLKQobFu5yQV5GkC-SdvOT27zAig8lVX2LUnEX0yADN7omgCAHGP6dTeuGetQ-u-AyiWchpNiRD-k5b_AAxf4On1QfE4_57l4k?purpose=inline)
+
+[Por que a evolução resulta em formas simétricas?](https://images.openai.com/static-rsc-4/ROsSkVlGhmJQxil6rZMZZYr-FGosjdCY4fvKS-1yefKJiUo3vdbXbllnIfuWsBaNW3kv6Yw5z2xp6dhpvu89VcPBdCjZ3jS5bPNqh4VzbYdX-a_NljOmMXvrbMCoiqp5OMS2YhAebKZz9S81ftY__bdwJk09EZF9RnL3z954pLw?purpose=inline)
+
+# **III. Ứng dụng của ánh sáng**
+
+### **16. Bình nước nóng năng lượng mặt trời**
+
+[KSIT | Best Engineering Colleges in Bangalore](https://images.openai.com/static-rsc-4/ducsGam1zFj_KGoLXEbFgpaDsx_roxGzKUzKkMl4fkIhS2UKF1nJEmuPg7QiEjtNeQnEGHuqBr-aKydRMHJGQqATO4HLUCkAQWhNe9adG-IKfQELagwFP-7amoF7eAP4t_WWGlDGpe6bq8K1NdDvdRcCAX_NRIJAssb8DM5H-tQ?purpose=inline)
+
+[Solar Photovoltaic vs Solar Thermal Energy Systems as Energy Source](https://images.openai.com/static-rsc-4/jUURakS1y6P-oV_0v8a7N9m5FIK-dbslOnkw5er4SaYc-cBAyMJRCmRni8q1VDNDR70p4-iBn_OyWOV3kLZv8LdGAKeMXjlLY6WDlgnrLlXQWvFpYsX5QELNvwmAjEvkuUIaqVPlX3mf9CRZ1zek6t_B21MxXN1U7fyae1Rldks?purpose=inline)
+
+[Solar System Installation in Armenia | Sunny City](https://images.openai.com/static-rsc-4/pChO3SnSSRyc1aI38DopXKwQWVaSKe6twGq-BPm8cP6V-FKrOXfEQDrlYsqviAFTw7eyEhfZ6uL9APAFKHkFXvCGK-AoGZmGjoAfnhVoU19NnFiqeUeShumHRCm0CGBclenqGsXBqeR0MhjYwXLSxbfPqKIGUgXoIa9vmYeKCE0?purpose=inline)
+
+### **17. Bút laser và đèn pin**
+
+[Utilisation d'un pointeur laser rouge 5mW - Blog](https://images.openai.com/static-rsc-4/FKDM6Rn5zRdhPtIHlG2I_vSjmssGOMjfYVyinUKnzlwGeXz_gLzK9lJsNz9Q32Qza3Jjrenu1mrHqfenst9Ru1lWA-rbDmo3JvTOd22ZG6Uv7Z5hfTGMTtOowU3KEZFeHr83JPQnAaF3stlFMd1_eWOGKvo-qG0CSVirdXxROrU?purpose=inline)
+
+[Hey, You Down There - Year 7 PDF Download](https://images.openai.com/static-rsc-4/NtoECgwOyutRPB0ghPQmRcNYGKudHvAyTpuwiv97zZXGp4aeLKgKkE9VNrr1jlBckdMiUG2aGWzkFx_BocR6iNJGkN6awdpWMtr-Bj5_xTH8FJ8bV7spptgKy1Ou3_nDBAQTRcBk18r9S5-5sLwEP8G4oNmNY42Hh4K0u6PGBqs?purpose=inline)
+
+[File:Laser Pointer.jpg - Wikimedia Commons](https://images.openai.com/static-rsc-4/k2Di2qZr61dmUWjJCdKE3hmeqNKifRpkUbcljfyrboLSqngKmCTwuVOE0fU-1eNCKq5oPT_B5yZFuUUeVWM684p5QcC_xmkwBZM-Y2SfobCDxIgYpKXEhMNXG63kaFMXB8-Ddq2Jii29AtgbXaBTQvlPjw_bQWG2pajySSUtCD0?purpose=inline)
+
+### **18. Gương điều hướng ánh sáng và ứng dụng của gương**
+
+[Photos of Beams of Sunlight Bouncing Around a Room | PetaPixel](https://images.openai.com/static-rsc-4/u70pwJPLTohIJNBrWOrh9ke6hSvS0gqcS3b0pbkirbZfDqt8eEdXnNu1mLAKACh0UnwYCCYu428T5eoEoFLj_RlP__XXMGyPf3uU1RdjGG4es7r42Rg-Ivky3bU4R4MDcjiqSZFrmxfKWHrdFnM-ygOwdh7mlGgjeECg9oOE9Qk?purpose=inline)
+
+[Energía termosolar: el material para hacerla más eficiente y gestionable](https://images.openai.com/static-rsc-4/UaFoOMpLb4drZmSyITObXqZrxFgEX6D-RAkp2mwY0NHDrWPizeSMWOAclKTHWrA_EtNla3672u26SwBsIuJrJR7luvPC7VDD3pt47E3LiNMbPTFyrzKjCJLAwuSApJZASzTMIXropuvVE8BZ9DyVuKyHEuKbLj5S119Db1-ChEk?purpose=inline)
+
+[Pemantulan Cahaya: Pengertian, Hukum, dan Jenisnya](https://images.openai.com/static-rsc-4/gri9_MTipeXfnxJBzk-EkTYB3Allx8tzdGF7YGg-stQOHSDB4KxlFxPfUJZGqSnZqixbX-VyErZAB5MQSTcvELhDr-isoDCTwwl9I9igREJj7S6QP6x4w-N6pjObCScxqs47kF_O1oulnhFRUy749w7Cg1hHu8NI8Nr-fCbquyM?purpose=inline)
+
+### **19. Chữ ngược trên xe cứu thương**
+
+[¿Te has fijado? Esta es la razón por la que las ambulancias llevan su nombre escrito al revés - El Sol del Centro | Noticias Locales, Policiacas, sobre México, Aguascalientes y el Mundo](https://images.openai.com/static-rsc-4/i8_lSfBgIcNMHUmwarL2_DTG1eBbQSxsmozvXPsC2CY_neB7mLDynzZoWgTv3q-dvMqe0kwJQNHa9dzF3HqykSUgIIZXI8RGDQQKwmtIMinfQGomqDqrDBIHrsZE_y7M1wr-47fxvGW-Q1Q0fCsK128Rl4Lyo7vXya1wxmOYnpw?purpose=inline)
+
+[Lateral inversion — lesson. Science CBSE, Class 7.](https://images.openai.com/static-rsc-4/usiyuY4sOtGSG4zrW5Gd_W-mvO2hpBouaZjpkSWlPB4GHmds7T7YbuPtLiSQr1QxNMGheKE5CvePy4OLpR0u8nbP1rea1-fsf2v49b91SICv1aNHh-NlyVCejZxO_sMQ5bFQmBBf8q1AH75KvOUksHaXOke36kXI3LG0jWGEIxc?purpose=inline)
+
+[Why “AMBULANCE” Is Written Backwards on the Hood | by Chaitanya Allu | Readers Club | Jun, 2026 | Medium](https://images.openai.com/static-rsc-4/6S1lrsM6Tm3oKnBBaN8s9E-_12k33BbwKOsFuyi1vTpUP_U_WOPd9onBDlBZhxFT8If1qYV1utSrLGsWTG3SPeZfAvYPb4AIsJ9SxktFAZN93PlYe5IdHX8sOO2jeVtBuO3kffkkkp3yIdmuqs2WmX5wnrp-7sH9ITpO5gS2dNw?purpose=inline)
+
+### **20. Gương trong tiệm tóc, trang điểm và thời trang**
+
+[Barbería y peluquería en Vinaròs | Serveis Actius](https://images.openai.com/static-rsc-4/9nMt3il1gHRhVWnhJhSITHEnww2o4aXLLK4CeP7cLhfcZqWAwlkHA1VovlYqYTejaQSmlodoibAfdFH2tdSA-LPOOJhq2P4BkW9FQPoeJ5RCafpty4Az9wrUNdMi5Elf07jZO32kAb44i9A6FPc6KNFR3qBuS24w9YZuAr9zG54?purpose=inline)
+
+[Jugendzimmer für Mädchen](https://images.openai.com/static-rsc-4/oSJSmD0SMT8FwmlER6YxZ16iVF1Vi7FeLprGHNmLXIMB_Zj0KimaoXzNFDt3K6oyTLCMnamaZx4geQL92QR5fvLlxJ4J0tUJNeMluY0VWSSDcRmbVwVQqStZvWJeOK-N2vADjmEGeCYUg65__2isw71Jn4ke5GIjuAAtVLlFM1I?purpose=inline)
+
+[Espelho Lopazzi Retangular Corpo Inteiro 170x70cm Com Suporte de Chão Moldura Alumínio Pinterest | Shopee Brasil](https://images.openai.com/static-rsc-4/_JhtXnNGzZYby3Lpbczz_zD8XlXmKBvtM5KzG0rCRvWHx4UfrfeJzhKTOCeG0byRkfIvioCwsE5JukkmsdEq_pU4DlYl-506rwEb87V2vqZNXjzNVb21sXVgfXvQjGPWBbf1YD8b95ljM639xkzKeapWLklGZIjb18x-kLgmcDE?purpose=inline)
+
+### **21. Kính tiềm vọng**
+
+[Images Formed by a Plane Mirror - Characteristics, Uses and Periscope - CBSE Tuts](https://images.openai.com/static-rsc-4/B1-7ItCwhSGvQ873gef4O018S0GrrspOyqsm2R_NAyQG5lC4hdaUyH5RYBetJBNYpzhyeXokikr5ThGe3nU5FOgCodDHhRFJGgIBHyr7CXB5rtBif7ekIKMxjWnCM3Whmqiq73yCLmnjSsoYels3g4YgM0O3lu1rX-5pzyu-yWg?purpose=inline)
+
+[How to Make a Functional Periscope for School Projects and Fun Activities | Galaxy](https://images.openai.com/static-rsc-4/LAT8NnN6aTLOdnKNeUH6QqDnSCrqgVx0DxyW6Gn1t8LPRKZE0MRmqdkz3QnN0zy0MQz2pWu0y_j79DcbL9ajzi-KsOkW_6VfVaAulLepeYqvsAn8WRiFKKc4t4VtF3bGfWyFfHnBMvEgo9U6M3P5OJQ5LAr4p5dhT2Wh_jR2V4Q?purpose=inline)
+
+[Periscope on the sea surface](https://images.openai.com/static-rsc-4/bwVd-2cM-2AMVXC3cv4M02-eOLuO_ZZT7wiXK0DElNf4J_bcyBeO8sjHJHW4l9rsenvsd8LkE1paveGPyx21KjhA2s9UkhVbAIDApBNQyAuZVYrXWnakPSgy-2KjZ3lPbighPy4gmi7vWQnL56hC92hPyC0x-xP7z85kx74A5QvXZ5DmtAq847T2eo4MdSEQ?purpose=inline)
+</script></body></html>
